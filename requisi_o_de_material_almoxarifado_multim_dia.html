@@ -711,7 +711,14 @@
       ntfyServer: 'https://ntfy.sh',
       ntfyTopic: 'almox-multimidia-joao-9284',
       webhookUrl: '',      // Opcional: Discord / Slack / n8n
-      firebaseConfig: null // Cole aqui o objeto { apiKey, authDomain, projectId, ... } se hospedar para a equipe
+      firebaseConfig: {
+        apiKey: "AIzaSyAbf9FrcFvj6CFZgs3in-ykXmtXQU5hifc",
+        authDomain: "requisicao-material-7790f.firebaseapp.com",
+        projectId: "requisicao-material-7790f",
+        storageBucket: "requisicao-material-7790f.firebasestorage.app",
+        messagingSenderId: "14239405836",
+        appId: "1:14239405836:web:8bc6cca5f90ca690529b29"
+      }
     };
 
     const STORAGE_KEYS = {
@@ -907,6 +914,7 @@
     let db = null;
     let auth = null;
     let currentUser = null;
+    let unsubscribeOrders = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'requisicao-material-almox';
 
     // Canal de sincronização entre abas no mesmo navegador
@@ -1165,9 +1173,13 @@
 
     function subscribeToOrders() {
       if (!db || !currentUser) return;
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
       const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado');
 
-      onSnapshot(
+      unsubscribeOrders = onSnapshot(
         ordersCol,
         (snapshot) => {
           const list = [];
