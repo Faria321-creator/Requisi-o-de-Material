@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Requisição de Material</title>
+  <meta name="description" content="Solicitação rápida de materiais e equipamentos do Almoxarifado Multimídia." />
+  <meta name="theme-color" content="#0d1322" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Req. Material" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273449;
+      border-radius: 9999px;
+    }
+    /* Container oculto apenas em tela para renderização do html2pdf */
+    #pdf-render-container {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 210mm;
+      background: #ffffff;
+      color: #0f172a;
+      z-index: -1;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #app-shell,
+      #toast-container,
+      #operator-bottom-bar,
+      #cart-modal,
+      #success-modal,
+      #order-detail-modal,
+      #login-modal,
+      #warehouse-auth-modal,
+      #settings-modal,
+      #history-detail-modal,
+      #ios-install-modal {
+        display: none !important;
+      }
+      #pdf-render-container {
+        position: static !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        z-index: auto !important;
+        display: block !important;
+      }
+      #print-preview-sheet {
+        width: 100% !important;
+        padding: 10mm !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col selection:bg-sky-500 selection:text-slate-950">
+
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- CABEÇALHO                                                 -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-[#0d1322]/90 backdrop-blur-xl border-b border-slate-800/80 shadow-lg shadow-black/20">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Marca -->
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./icons/icon-192.png" alt="Logo Requisição de Material" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover bg-white shadow-lg shadow-sky-500/15 ring-1 ring-white/25 shrink-0" />
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Requisição de Material</h1>
+              <p class="text-[11px] sm:text-xs text-sky-400 font-medium truncate">Equipe Multimídia &bull; Almoxarifado</p>
+            </div>
+          </div>
+
+          <!-- Instalar App + Perfil Logado + Acesso Restrito do Almoxarifado -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="triggerPwaInstall()" id="btn-install-pwa" title="Instalar Aplicativo" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+              </svg>
+              <span class="hidden sm:inline">Instalar App</span>
+            </button>
+
+            <button type="button" onclick="openProfileModal()" id="btn-user-pill" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs transition max-w-[140px] sm:max-w-[200px]">
+              <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 font-bold flex items-center justify-center shrink-0 text-[11px]" id="user-avatar-initial">?</span>
+              <span class="truncate font-semibold text-slate-200" id="user-pill-name">Entrar</span>
+            </button>
+
+            <button type="button" onclick="handleWarehouseAccessClick()" id="btn-warehouse-lock" title="Área Restrita do Almoxarifado" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-sky-400 transition flex items-center gap-1.5 text-xs font-semibold">
+              <svg id="lock-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span class="hidden sm:inline" id="warehouse-lock-label">Almoxarifado</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navegação Principal -->
+        <nav id="main-nav" class="grid grid-cols-2 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90">
+          <button id="tab-operator" onclick="switchTab('operator')" class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Novo Pedido</span>
+          </button>
+
+          <button id="tab-history" onclick="switchTab('history')" class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Meus Pedidos</span>
+            <span id="my-orders-badge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-slate-800 text-sky-400 border border-slate-700">0</span>
+          </button>
+
+          <button id="tab-warehouse" onclick="switchTab('warehouse')" class="hidden items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+            <span>Recebidos</span>
+            <span id="pending-badge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500 text-slate-950">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Toast / Notificações -->
+    <div id="toast-container" class="fixed top-24 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- CONTEÚDO PRINCIPAL                                        -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-32">
+
+      <!-- ======================================================= -->
+      <!-- ABA 1: NOVO PEDIDO (OPERADOR - SOMENTE LISTA E FORM)    -->
+      <!-- ======================================================= -->
+      <section id="view-operator" class="space-y-5">
+
+        <!-- Card 1: Dados do Evento -->
+        <div class="bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-4 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold flex items-center justify-center">1</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">Dados da Solicitação</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">O.S. opcional</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="sm:col-span-2 lg:col-span-2">
+              <label for="inp-evento" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome do Evento / Atividade *</label>
+              <input type="text" id="inp-evento" placeholder="Ex: Congresso de Comunicação / Missa Solene" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="inp-os" class="block text-xs font-semibold text-sky-400 mb-1.5">Nº da O.S. (Sysman) <span class="text-slate-500 font-normal">(Opcional)</span></label>
+              <input type="text" id="inp-os" placeholder="Se houver, informe aqui" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white font-semibold placeholder-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="inp-solicitante" class="block text-xs font-semibold text-slate-300 mb-1.5">Solicitante *</label>
+              <input type="text" id="inp-solicitante" placeholder="Seu nome completo" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="inp-local" class="block text-xs font-semibold text-slate-300 mb-1.5">Local *</label>
+              <input type="text" id="inp-local" placeholder="Ex: Auditório Principal / Altar" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="inp-data" class="block text-xs font-semibold text-slate-300 mb-1.5">Data do Evento *</label>
+              <input type="date" id="inp-data" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white outline-none transition [color-scheme:dark]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Lista de Materiais -->
+        <div class="bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-4 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold flex items-center justify-center">2</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">Lista de Materiais</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleAllCategories(true)" class="text-xs font-semibold text-sky-400 hover:text-sky-300 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 transition">Expandir Tudo</button>
+              <button type="button" onclick="toggleAllCategories(false)" class="text-xs font-semibold text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 transition">Recolher</button>
+            </div>
+          </div>
+
+          <!-- Busca -->
+          <div class="relative mb-5">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar microfone, cabo, caixa, rack, pedestal..." class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 rounded-2xl pl-11 pr-16 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-300 hover:text-white bg-slate-800 px-2.5 py-1 rounded-lg">Limpar</button>
+          </div>
+
+          <!-- Acordeões do Catálogo -->
+          <div id="catalog-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Card 3: Itens Extras & Observações -->
+        <div class="bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-extrabold flex items-center justify-center">3</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Observações e Itens Extras</h2>
+              <p class="text-xs text-slate-400">Acrescente materiais fora da lista ou escreva detalhes importantes</p>
+            </div>
+          </div>
+
+          <!-- Adicionar Item Extra fora do Catálogo -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <p class="text-xs font-bold text-sky-400 uppercase tracking-wider">+ Acrescentar item fora da lista (opcional)</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="custom-item-name" placeholder="Ex: Pilha AA, Fita Crepe, Adaptador HDMI..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomItem();}" />
+              <div class="flex gap-2">
+                <input type="number" id="custom-item-qty" min="1" max="999" value="1" class="w-20 bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2.5 text-sm text-center font-bold text-white outline-none" />
+                <button type="button" onclick="addCustomItem()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shrink-0">
+                  Adicionar
+                </button>
+              </div>
+            </div>
+            <div id="custom-items-list" class="space-y-1.5 hidden"></div>
+          </div>
+
+          <!-- Campo de Observação -->
+          <div>
+            <label for="inp-obs" class="block text-xs font-semibold text-slate-300 mb-1.5">Observações / Detalhes da Requisição</label>
+            <textarea id="inp-obs" rows="3" placeholder="Horário de retirada, local de entrega, detalhes de montagem, observações para o almoxarifado..." class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-2xl p-3.5 text-sm text-white placeholder-slate-500 outline-none transition"></textarea>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ABA 2: MEUS PEDIDOS (HISTÓRICO PESSOAL DO SOLICITANTE)  -->
+      <!-- ======================================================= -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Meus Pedidos Enviados</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Histórico salvo neste aparelho vinculado ao seu nome de solicitante.</p>
+          </div>
+          <button type="button" onclick="switchTab('operator')" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition self-start sm:self-auto">
+            + Fazer Novo Pedido
+          </button>
+        </div>
+
+        <div id="my-orders-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ABA 3: PAINEL DO ALMOXARIFADO (RESTRITO)                -->
+      <!-- ======================================================= -->
+      <section id="view-warehouse" class="hidden space-y-5">
+        <div class="bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white flex flex-wrap items-center gap-2">
+                <span>Painel do Almoxarifado</span>
+                <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  Modo Local
+                </span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Receba pedidos em tempo real, atualize O.S., receba notificações e gere PDF para o Sysman.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-400 flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span>Notificações & Nuvem</span>
+              </button>
+              <button type="button" onclick="lockWarehouseMode()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold transition">
+                Sair do Painel
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros e Busca -->
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input type="text" id="warehouse-search" oninput="renderOrdersList()" placeholder="Buscar por Nº O.S., Evento, Solicitante ou Local..." class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none" />
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              <button onclick="setStatusFilter('ALL')" data-filter="ALL" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-sky-500 text-slate-950">Todos</button>
+              <button onclick="setStatusFilter('Pendente')" data-filter="Pendente" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Pendentes</button>
+              <button onclick="setStatusFilter('Separado / Entregue')" data-filter="Separado / Entregue" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Separados</button>
+              <button onclick="setStatusFilter('Arquivado no Sysman')" data-filter="Arquivado no Sysman" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Arquivados Sysman</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="orders-list-container" class="space-y-3"></div>
+      </section>
+
+    </main>
+
+    <!-- Barra Flutuante Inferior do Operador -->
+    <div id="operator-bottom-bar" class="fixed bottom-0 inset-x-0 z-30 bg-[#0d1322]/95 backdrop-blur-xl border-t border-slate-800/90 px-4 py-3 shadow-2xl">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <button type="button" onclick="openCartDrawer()" class="flex items-center gap-3 text-left group">
+          <div class="relative w-11 h-11 rounded-2xl bg-slate-900 border border-slate-700 group-hover:border-sky-500 flex items-center justify-center transition">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <span id="cart-total-badge" class="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shadow">0</span>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-medium">Itens selecionados</p>
+            <p class="text-sm font-bold text-white flex items-center gap-1">
+              <span id="cart-summary-text">Nenhum item</span>
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+              </svg>
+            </p>
+          </div>
+        </button>
+
+        <button type="button" id="btn-submit-order" onclick="submitOrder()" class="bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm px-5 sm:px-7 py-3.5 rounded-2xl shadow-lg shadow-sky-500/20 flex items-center gap-2 transition">
+          <span>Enviar Pedido</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: IDENTIFICAÇÃO DO SOLICITANTE (PERFIL LOCAL)        -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="./icons/logo-full.png" alt="Logo Requisição de Material" class="w-14 h-14 rounded-2xl object-contain bg-white p-1 shadow-md shrink-0" />
+          <div>
+            <h3 class="text-lg font-extrabold text-white">Identificação do Solicitante</h3>
+            <p class="text-xs text-slate-400">Salvo neste aparelho para preencher seus pedidos</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-profile-modal" onclick="closeProfileModal()" class="hidden p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="profile-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Seu Nome Completo *</label>
+          <input type="text" id="profile-name-input" placeholder="Ex: João Vitor Faria" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserProfile();}" />
+        </div>
+        <div>
+          <label for="profile-sector-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Setor / Equipe <span class="text-slate-500 font-normal">(opcional)</span></label>
+          <input type="text" id="profile-sector-input" placeholder="Ex: Multimídia / Eventos / Áudio" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="saveUserProfile()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-extrabold text-sm transition">
+          Salvar e Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: PIN DE ACESSO AO ALMOXARIFADO                      -->
+  <!-- ========================================================= -->
+  <div id="warehouse-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Acesso do Almoxarifado</h3>
+          <p class="text-xs text-slate-400">Área restrita para recebimento e gestão de pedidos</p>
+        </div>
+        <button type="button" onclick="closeWarehouseAuthModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="warehouse-pin-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Digite o PIN do Almoxarifado</label>
+        <input type="password" id="warehouse-pin-input" inputmode="numeric" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-center text-lg tracking-[0.4em] font-bold text-white outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyWarehousePin();}" />
+        <p class="text-[11px] text-slate-500 mt-2">PIN padrão inicial: <code class="text-slate-300">2026</code> (pode ser alterado nas configurações do painel).</p>
+      </div>
+
+      <button type="button" onclick="verifyWarehousePin()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+        Entrar no Painel
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: REVISÃO RÁPIDA DO CARRINHO                         -->
+  <!-- ========================================================= -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Resumo dos Itens Selecionados</h3>
+          <p class="text-xs text-slate-400">Revise as quantidades antes de enviar</p>
+        </div>
+        <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="cart-modal-body" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-3">
+        <button onclick="clearCart()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 border border-rose-500/20">Zerar Tudo</button>
+        <button onclick="closeCartDrawer()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Continuar Editando</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMAÇÃO APÓS ENVIO                             -->
+  <!-- ========================================================= -->
+  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-md rounded-3xl p-6 text-center shadow-2xl space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-xl font-extrabold text-white">Pedido Enviado!</h3>
+        <p class="text-sm text-slate-400 mt-1" id="success-subtitle">Sua requisição foi registrada no seu histórico e enviada ao almoxarifado.</p>
+        <div id="success-os-badge" class="mt-3 inline-block px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400"></div>
+      </div>
+
+      <div class="space-y-2.5 pt-2">
+        <button id="btn-success-pdf" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Baixar PDF da Requisição</span>
+        </button>
+
+        <button id="btn-success-whatsapp" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span>Enviar Aviso no WhatsApp (Opcional)</span>
+        </button>
+
+        <button onclick="closeSuccessModal()" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+          Fazer Novo Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: DETALHES DO PEDIDO NO HISTÓRICO DO OPERADOR        -->
+  <!-- ========================================================= -->
+  <div id="history-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-2xl rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hist-os-tag" class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold"></span>
+            <span id="hist-status-tag" class="px-2.5 py-0.5 rounded-md text-xs font-bold"></span>
+          </div>
+          <h3 id="hist-evento-title" class="text-base sm:text-lg font-bold text-white mt-1"></h3>
+        </div>
+        <button onclick="closeHistoryDetail()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="history-detail-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-hist-repeat" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-bold transition">
+          Repetir Itens em Novo Pedido
+        </button>
+        <button id="btn-hist-pdf" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 text-xs font-extrabold transition">
+          Baixar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: DETALHES DO PEDIDO (ALMOXARIFADO)                  -->
+  <!-- ========================================================= -->
+  <div id="order-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-3xl rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="detail-os-tag" class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">O.S.</span>
+            <span id="detail-status-tag" class="px-2.5 py-0.5 rounded-md text-xs font-bold">Pendente</span>
+          </div>
+          <h3 id="detail-evento-title" class="text-base sm:text-lg font-bold text-white mt-1">Nome do Evento</h3>
+        </div>
+        <button onclick="closeOrderDetail()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="order-detail-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <label for="detail-status-select" class="text-xs font-semibold text-slate-400">Status:</label>
+          <select id="detail-status-select" onchange="changeCurrentOrderStatus(this.value)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-sky-500">
+            <option value="Pendente">Pendente</option>
+            <option value="Separado / Entregue">Separado / Entregue</option>
+            <option value="Arquivado no Sysman">Arquivado no Sysman</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-detail-delete" class="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold transition">
+            Excluir
+          </button>
+          <button id="btn-detail-print" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span>Imprimir</span>
+          </button>
+          <button id="btn-detail-pdf" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>Baixar PDF (Sysman)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIGURAÇÕES DE NOTIFICAÇÃO E NUVEM (ALMOXARIFADO)-->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-2xl rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Notificações (PC + Celular) e Sincronização</h3>
+          <p class="text-xs text-slate-400">Configure como os pedidos chegam no seu computador e celular</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1 text-xs">
+
+        <!-- Bloco 1: Notificações Push via ntfy (PC + Celular mesmo com app fechado) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-sky-400">1. Notificação Push Instantânea no Celular e PC (ntfy.sh)</h4>
+              <p class="text-slate-400 mt-0.5 leading-relaxed">
+                Gratuito e sem cadastro. Sempre que um operador enviar um pedido, chega uma notificação push no seu celular (app <strong>ntfy</strong>) e no seu computador (<code class="text-slate-300">ntfy.sh/seu-topico</code>).
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cfg-ntfy-topic" class="block font-semibold text-slate-300 mb-1">Nome do Tópico Privado (ntfy)</label>
+              <input type="text" id="cfg-ntfy-topic" placeholder="Ex: almox-multimidia-9281" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label for="cfg-ntfy-server" class="block font-semibold text-slate-300 mb-1">Servidor ntfy</label>
+              <input type="text" id="cfg-ntfy-server" value="https://ntfy.sh" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="testNtfyNotification()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold transition">
+              Testar Notificação no PC e Celular
+            </button>
+            <button type="button" onclick="openNtfyTopicPage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+              Abrir Tópico no Navegador do PC
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            <strong>Como ativar no celular:</strong> Instale o app gratuito <em>ntfy</em> (Play Store / App Store), toque em <strong>+</strong> e inscreva-se com exatamente o mesmo nome de tópico acima.
+          </p>
+        </div>
+
+        <!-- Bloco 2: Notificações do Navegador + Som -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-emerald-400">2. Alerta no Navegador (quando o Painel estiver aberto)</h4>
+          <p class="text-slate-400">Ative a permissão do navegador para exibir pop-up na área de trabalho/celular e tocar um aviso sonoro ao chegar novo pedido.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="requestBrowserNotifications()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+              Ativar Notificação do Navegador
+            </button>
+            <span id="browser-notif-status" class="text-slate-400 font-semibold"></span>
+          </div>
+        </div>
+
+        <!-- Bloco 3: Webhook Opcional (Discord / Slack / n8n / Power Automate) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <h4 class="text-sm font-bold text-indigo-400">3. Webhook Opcional (Discord, Slack, Teams/n8n)</h4>
+          <input type="url" id="cfg-webhook-url" placeholder="https://discord.com/api/webhooks/..." class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <!-- Bloco 4: Banco de Dados em Nuvem (Firebase) + PIN -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-amber-400">4. Sincronização em Tempo Real (Firebase) & PIN do Painel</h4>
+          <p class="text-slate-400 leading-relaxed">
+            Para que os pedidos enviados do celular dos operadores apareçam automaticamente na aba <strong>Recebidos</strong> do computador, cole abaixo o JSON <code class="text-slate-300">firebaseConfig</code> do seu projeto Firebase (Firestore).
+          </p>
+          <textarea id="cfg-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl p-3 font-mono text-[11px] text-slate-200 outline-none"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="cfg-warehouse-pin" class="block font-semibold text-slate-300 mb-1">PIN de Acesso do Almoxarifado</label>
+              <input type="text" id="cfg-warehouse-pin" placeholder="2026" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <button type="button" onclick="copyShareableConfigLink()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-400 font-bold transition">
+              Copiar Link Configurado p/ Operadores
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancelar</button>
+        <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 text-xs font-extrabold">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Instrução de Instalação PWA no iPhone/iPad -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+      <img src="./icons/logo-full.png" alt="Logo Requisição de Material" class="w-24 h-auto rounded-2xl mx-auto bg-white p-1.5 shadow-lg" />
+      <div>
+        <h3 class="text-lg font-extrabold text-white">Instalar no iPhone / iPad</h3>
+        <p class="text-xs text-slate-400 mt-1">Para usar como aplicativo em tela cheia:</p>
+      </div>
+      <ol class="text-left text-xs text-slate-200 bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <li><strong>1.</strong> Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima) na barra do Safari.</li>
+        <li><strong>2.</strong> Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li><strong>3.</strong> Toque em <strong>Adicionar</strong> no canto superior direito.</li>
+      </ol>
+      <button type="button" onclick="closeIosInstallModal()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+        Entendi
+      </button>
+    </div>
+  </div>
+
+  <!-- Container Oculto para Renderização do PDF A4 -->
+  <div id="pdf-render-container"></div>
+
+  <!-- Firebase & Lógica da Aplicação -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 0. CONFIGURAÇÃO PADRÃO (PODE EDITAR DIRETO NO ARQUIVO)
+    // =========================================================
+    const DEFAULT_APP_CONFIG = {
+      warehousePin: '2026',
+      ntfyServer: 'https://ntfy.sh',
+      ntfyTopic: 'almox-multimidia-joao-9284',
+      webhookUrl: '',      // Opcional: Discord / Slack / n8n
+      firebaseConfig: null // Cole aqui o objeto { apiKey, authDomain, projectId, ... } se hospedar para a equipe
+    };
+
+    const STORAGE_KEYS = {
+      profile: 'req_mat_user_profile_v1',
+      myOrders: 'req_mat_my_orders_v1',
+      allOrdersLocal: 'req_mat_all_orders_local_v1',
+      settings: 'req_mat_settings_v1',
+      warehouseSession: 'req_mat_warehouse_unlocked_v1'
+    };
+
+    // =========================================================
+    // 1. CATÁLOGO OFICIAL DO ALMOXARIFADO MULTIMÍDIA
+    // =========================================================
+    const CATALOG = [
+      {
+        id: 'microfones',
+        title: 'Microfones',
+        icon: '🎙️',
+        defaultOpen: true,
+        items: [
+          { id: 'mic_beta53', name: 'BETA 53' },
+          { id: 'mic_beta52a', name: 'BETA 52A' },
+          { id: 'mic_beta56a', name: 'BETA 56A' },
+          { id: 'mic_beta98hc', name: 'BETA 98HC' },
+          { id: 'mic_sm58', name: 'SM 58' },
+          { id: 'mic_sm57', name: 'SM 57' },
+          { id: 'mic_sm58_chave', name: 'SM 58 - Com chave' },
+          { id: 'mic_sm81', name: 'SM 81' },
+          { id: 'mic_pg81', name: 'PG 81' },
+          { id: 'mic_e604', name: 'E 604' },
+          { id: 'mic_e945', name: 'E 945' },
+          { id: 'mic_me36', name: 'ME 36' },
+          { id: 'mic_ck31', name: 'CK 31' },
+          { id: 'mic_jbl', name: 'MIC JBL' },
+          { id: 'mic_d112', name: 'D112' }
+        ]
+      },
+      {
+        id: 'headsets_bodypacks',
+        title: 'Headsets e Bodypacks / Plug-ons',
+        icon: '🎧',
+        defaultOpen: false,
+        items: [
+          { id: 'hs_wh20', name: 'Headset WH20' },
+          { id: 'hs_dh5', name: 'Headset DH5' },
+          { id: 'bp_ur3j5', name: 'Plugon Shure: UR3 J5' },
+          { id: 'bp_skp2000', name: 'Plugon Sennheiser: SKP 2000' },
+          { id: 'bp_ulxd1', name: 'ULXD1' },
+          { id: 'bp_slxd1', name: 'SLXD1' },
+          { id: 'bp_ulx', name: 'ULX' },
+          { id: 'bp_ur1h', name: 'UR1H' }
+        ]
+      },
+      {
+        id: 'pedestais',
+        title: 'Pedestais e Acessórios',
+        icon: '🎤',
+        defaultOpen: false,
+        items: [
+          { id: 'ped_tripe_cx', name: 'Tripé P/ CX' },
+          { id: 'ped_comum', name: 'Pedestal Comum' },
+          { id: 'ped_bumbo', name: 'Pedestal Bumbo' },
+          { id: 'ped_cach_sfio', name: 'Cachimbo S/ FIO' },
+          { id: 'ped_cach_cfio', name: 'Cachimbo C/FIO' },
+          { id: 'ped_clamp', name: 'Clamp' }
+        ]
+      },
+      {
+        id: 'caixas_som',
+        title: 'Caixas de Som',
+        icon: '🔊',
+        defaultOpen: false,
+        items: [
+          { id: 'cx_fz102a', name: 'FZ102A' },
+          { id: 'cx_fz108a', name: 'FZ108A' },
+          { id: 'cx_bose_l1', name: 'Bose L1' },
+          { id: 'cx_fz_fly_sub', name: 'FZ Fly + Sub' },
+          { id: 'cx_partybox', name: 'Party Box JBL + 1 Mic' },
+          { id: 'cx_line_j08a', name: 'LineArray J08A' },
+          { id: 'cx_line_j08p', name: 'LineArray J08P' }
+        ]
+      },
+      {
+        id: 'di_adaptadores',
+        title: 'Direct Box e Adaptadores',
+        icon: '🔌',
+        defaultOpen: false,
+        items: [
+          { id: 'di_imp', name: 'IMP (DI)' },
+          { id: 'ad_fone_xlr', name: 'Adaptador de Fone XLR' }
+        ]
+      },
+      {
+        id: 'cabos_audio',
+        title: 'Cabos de Áudio',
+        icon: '〰️',
+        defaultOpen: false,
+        items: [
+          { id: 'ca_xlr_xlr', name: 'XLR / XLR' },
+          { id: 'ca_xlrm_p10', name: 'XLR (Macho) / P10' },
+          { id: 'ca_xlrf_p10', name: 'XLR (Fêmea) / P10' },
+          { id: 'ca_p10_p10', name: 'P10 / P10' },
+          { id: 'ca_xlrm_p2', name: 'XLR (Macho) / P2' },
+          { id: 'ca_p10_p2', name: 'P10 / P2' },
+          { id: 'ca_xlr_minixlr', name: 'XLR / Mini XLR' },
+          { id: 'ca_p10_minixlr', name: 'P10 / Mini XLR' }
+        ]
+      },
+      {
+        id: 'cabos_energia',
+        title: 'Cabos de Energia',
+        icon: '⚡',
+        defaultOpen: false,
+        items: [
+          { id: 'ce_penta_regua_final', name: 'Extensões Pentacústica - Régua Final' },
+          { id: 'ce_penta_regua_pass', name: 'Extensões Pentacústica - Régua de Passagem' },
+          { id: 'ce_penta_ac5', name: 'Extensões Pentacústica - AC 5m' },
+          { id: 'ce_penta_ac10', name: 'Extensões Pentacústica - AC 10m' },
+          { id: 'ce_penta_der5', name: 'Extensões Pentacústica - Derivação 5m' },
+          { id: 'ce_penta_der10', name: 'Extensões Pentacústica - Derivação 10m' },
+          { id: 'ce_fz_ac3', name: 'AC FZ 108A/102 HPA - AC 3m' },
+          { id: 'ce_fz_ac5', name: 'AC FZ 108A/102 HPA - AC 5m' },
+          { id: 'ce_fz_ac10', name: 'AC FZ 108A/102 HPA - AC 10m' },
+          { id: 'ce_ext_ac_xlr', name: 'Extensão AC+XLR' }
+        ]
+      },
+      {
+        id: 'racks',
+        title: 'Racks Completos',
+        icon: '🎛️',
+        defaultOpen: true,
+        items: [
+          {
+            id: 'rack_ear',
+            name: 'Rack de EAR',
+            details: 'Composição: 4x Sennheiser EwG4',
+            subItems: ['4x Sennheiser EwG4']
+          },
+          {
+            id: 'rack_console',
+            name: 'Rack Console',
+            details: 'Composição: 1x Yamaha 01V (110V)',
+            subItems: ['1x Yamaha 01V (110V)']
+          },
+          {
+            id: 'rack_mic',
+            name: 'Rack Mic',
+            details: '1x Base mic URD4 • 2x Mic Bastão UR • 2x Base SLXD1 • 2x Mic Bastão SLXD1 • 2x Bodpack SLXD1 • 1x Distribuidor de Antena UHF',
+            subItems: [
+              '1x Base mic URD4',
+              '2x Mic Bastão UR',
+              '2x Base SLXD1',
+              '2x Mic Bastão SLXD1',
+              '2x Bodpack SLXD1',
+              '1x Distribuidor de Antena UHF'
+            ]
+          },
+          {
+            id: 'rack_console_analog',
+            name: 'Rack Console Analógico',
+            details: '1x Yamaha MG12 - Analógica • 3x Base ULXP4 • 3x Mic Bastão ULXP4 • 1x Distribuidor de Antena UHF',
+            subItems: [
+              '1x Yamaha MG12 - Analógica',
+              '3x Base ULXP4',
+              '3x Mic Bastão ULXP4',
+              '1x Distribuidor de Antena UHF'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 2. ESTADO DA APLICAÇÃO
+    // =========================================================
+    let quantities = {}; // { itemId: number }
+    let customItems = []; // [{ id, name, qty }]
+    let openCategories = {};
+    CATALOG.forEach(cat => openCategories[cat.id] = cat.defaultOpen);
+
+    let appSettings = loadAppSettings();
+    let userProfile = loadUserProfile();
+    let myLocalOrders = loadJsonStorage(STORAGE_KEYS.myOrders, []);
+    let allOrders = loadJsonStorage(STORAGE_KEYS.allOrdersLocal, []);
+    let isWarehouseUnlocked = sessionStorage.getItem(STORAGE_KEYS.warehouseSession) === 'true';
+
+    let currentTab = 'operator';
+    let currentStatusFilter = 'ALL';
+    let selectedOrderForModal = null;
+    let knownOrderIds = new Set(allOrders.map(o => o.id));
+    let initialSnapshotDone = false;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'requisicao-material-almox';
+
+    // Canal de sincronização entre abas no mesmo navegador
+    const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('req_material_sync') : null;
+    if (syncChannel) {
+      syncChannel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'NEW_ORDER_LOCAL') {
+          allOrders = loadJsonStorage(STORAGE_KEYS.allOrdersLocal, []);
+          updatePendingBadge();
+          renderOrdersList();
+          if (isWarehouseUnlocked) {
+            triggerLocalAlertNotification(ev.data.order);
+          }
+        } else if (ev.data && ev.data.type === 'ORDERS_UPDATED_LOCAL') {
+          allOrders = loadJsonStorage(STORAGE_KEYS.allOrdersLocal, []);
+          updatePendingBadge();
+          renderOrdersList();
+          renderMyOrders();
+        }
+      };
+    }
+
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJsonStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.warn('Falha ao salvar no localStorage:', e);
+      }
+    }
+
+    function parseHashConfig() {
+      try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/cfg=([^&]+)/);
+        if (!match) return null;
+        const decoded = decodeURIComponent(escape(atob(match[1])));
+        return JSON.parse(decoded);
+      } catch {
+        return null;
+      }
+    }
+
+    function loadAppSettings() {
+      const saved = loadJsonStorage(STORAGE_KEYS.settings, {});
+      const hashCfg = parseHashConfig();
+      const merged = {
+        warehousePin: saved.warehousePin || DEFAULT_APP_CONFIG.warehousePin,
+        ntfyServer: saved.ntfyServer || DEFAULT_APP_CONFIG.ntfyServer,
+        ntfyTopic: saved.ntfyTopic || DEFAULT_APP_CONFIG.ntfyTopic,
+        webhookUrl: saved.webhookUrl || DEFAULT_APP_CONFIG.webhookUrl,
+        firebaseConfig: saved.firebaseConfig || DEFAULT_APP_CONFIG.firebaseConfig,
+        ...(hashCfg || {})
+      };
+      if (hashCfg) {
+        // Salva config recebida via link compartilhado
+        saveJsonStorage(STORAGE_KEYS.settings, {
+          ...saved,
+          ntfyServer: merged.ntfyServer,
+          ntfyTopic: merged.ntfyTopic,
+          webhookUrl: merged.webhookUrl,
+          firebaseConfig: merged.firebaseConfig
+        });
+      }
+      return merged;
+    }
+
+    function loadUserProfile() {
+      const saved = loadJsonStorage(STORAGE_KEYS.profile, null);
+      if (saved && saved.name) return saved;
+      return {
+        clientId: 'usr_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+        name: '',
+        sector: ''
+      };
+    }
+
+    // =========================================================
+    // 3. PERFIL / LOGIN DO SOLICITANTE
+    // =========================================================
+    function applyUserProfileToUI() {
+      const nameInput = document.getElementById('inp-solicitante');
+      const pillName = document.getElementById('user-pill-name');
+      const avatar = document.getElementById('user-avatar-initial');
+
+      if (userProfile.name) {
+        if (!nameInput.value.trim()) {
+          nameInput.value = userProfile.name;
+        }
+        pillName.textContent = userProfile.name;
+        avatar.textContent = userProfile.name.trim().charAt(0).toUpperCase();
+      } else {
+        pillName.textContent = 'Identificar-se';
+        avatar.textContent = '?';
+      }
+    }
+
+    window.openProfileModal = function (allowClose = true) {
+      document.getElementById('profile-name-input').value = userProfile.name || '';
+      document.getElementById('profile-sector-input').value = userProfile.sector || '';
+      document.getElementById('btn-close-profile-modal').classList.toggle('hidden', !allowClose);
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('profile-name-input').focus(), 50);
+    };
+
+    window.closeProfileModal = function () {
+      document.getElementById('login-modal').classList.add('hidden');
+    };
+
+    window.saveUserProfile = function () {
+      const name = document.getElementById('profile-name-input').value.trim();
+      const sector = document.getElementById('profile-sector-input').value.trim();
+      if (!name) {
+        showToast('Digite seu nome completo para continuar.', 'error');
+        return;
+      }
+      userProfile.name = name;
+      userProfile.sector = sector;
+      if (!userProfile.clientId) {
+        userProfile.clientId = 'usr_' + Math.random().toString(36).slice(2, 10);
+      }
+      saveJsonStorage(STORAGE_KEYS.profile, userProfile);
+      document.getElementById('inp-solicitante').value = name;
+      applyUserProfileToUI();
+      closeProfileModal();
+      renderMyOrders();
+      showToast(`Bem-vindo(a), ${name}!`, 'success');
+    };
+
+    // =========================================================
+    // 4. ACESSO RESTRITO DO ALMOXARIFADO
+    // =========================================================
+    window.handleWarehouseAccessClick = function () {
+      if (isWarehouseUnlocked) {
+        switchTab('warehouse');
+        return;
+      }
+      document.getElementById('warehouse-pin-input').value = '';
+      document.getElementById('warehouse-auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('warehouse-pin-input').focus(), 50);
+    };
+
+    window.closeWarehouseAuthModal = function () {
+      document.getElementById('warehouse-auth-modal').classList.add('hidden');
+    };
+
+    window.verifyWarehousePin = function () {
+      const pin = document.getElementById('warehouse-pin-input').value.trim();
+      const expected = String(appSettings.warehousePin || DEFAULT_APP_CONFIG.warehousePin);
+      if (pin !== expected) {
+        showToast('PIN incorreto.', 'error');
+        return;
+      }
+      isWarehouseUnlocked = true;
+      sessionStorage.setItem(STORAGE_KEYS.warehouseSession, 'true');
+      closeWarehouseAuthModal();
+      updateWarehouseNavVisibility();
+      switchTab('warehouse');
+      showToast('Painel do Almoxarifado desbloqueado.', 'success');
+    };
+
+    window.lockWarehouseMode = function () {
+      isWarehouseUnlocked = false;
+      sessionStorage.removeItem(STORAGE_KEYS.warehouseSession);
+      updateWarehouseNavVisibility();
+      switchTab('operator');
+      showToast('Você saiu do Painel do Almoxarifado.', 'info');
+    };
+
+    function updateWarehouseNavVisibility() {
+      const nav = document.getElementById('main-nav');
+      const tabWh = document.getElementById('tab-warehouse');
+      const lockLabel = document.getElementById('warehouse-lock-label');
+      const lockBtn = document.getElementById('btn-warehouse-lock');
+
+      if (isWarehouseUnlocked) {
+        nav.classList.remove('grid-cols-2');
+        nav.classList.add('grid-cols-3');
+        tabWh.classList.remove('hidden');
+        tabWh.classList.add('flex');
+        lockLabel.textContent = 'Painel Ativo';
+        lockBtn.classList.add('border-sky-500/40', 'text-sky-400');
+      } else {
+        nav.classList.remove('grid-cols-3');
+        nav.classList.add('grid-cols-2');
+        tabWh.classList.add('hidden');
+        tabWh.classList.remove('flex');
+        lockLabel.textContent = 'Almoxarifado';
+        lockBtn.classList.remove('border-sky-500/40', 'text-sky-400');
+      }
+    }
+
+    // =========================================================
+    // 5. CONEXÃO COM FIREBASE (NUVEM EM TEMPO REAL)
+    // =========================================================
+    async function initFirebase() {
+      let configObj = null;
+
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { configObj = JSON.parse(__firebase_config); } catch {}
+      } else if (appSettings.firebaseConfig && typeof appSettings.firebaseConfig === 'object' && appSettings.firebaseConfig.projectId) {
+        configObj = appSettings.firebaseConfig;
+      }
+
+      if (!configObj) {
+        updateCloudStatusPill(false);
+        renderOrdersList();
+        renderMyOrders();
+        return;
+      }
+
+      try {
+        const app = initializeApp(configObj);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            updateCloudStatusPill(true);
+            subscribeToOrders();
+          }
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+        updateCloudStatusPill(false);
+        showToast('Erro de conexão com a nuvem. Usando armazenamento local.', 'warning');
+      }
+    }
+
+    function updateCloudStatusPill(isOnline) {
+      const pill = document.getElementById('cloud-status-pill');
+      if (!pill) return;
+      if (isOnline) {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Nuvem Tempo Real';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Modo Local';
+      }
+    }
+
+    function subscribeToOrders() {
+      if (!db || !currentUser) return;
+      const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado');
+
+      onSnapshot(
+        ordersCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+          // Detectar pedidos novos em tempo real para alertar no PC/Celular do Almoxarifado
+          if (initialSnapshotDone && isWarehouseUnlocked) {
+            list.forEach((order) => {
+              if (!knownOrderIds.has(order.id)) {
+                triggerLocalAlertNotification(order);
+              }
+            });
+          }
+          knownOrderIds = new Set(list.map(o => o.id));
+          initialSnapshotDone = true;
+
+          allOrders = list;
+          updatePendingBadge();
+          renderOrdersList();
+          syncMyLocalOrdersWithCloud(list);
+          renderMyOrders();
+
+          if (selectedOrderForModal) {
+            const refreshed = allOrders.find(o => o.id === selectedOrderForModal.id);
+            if (refreshed) {
+              selectedOrderForModal = refreshed;
+              renderOrderDetailContent(refreshed);
+            }
+          }
+        },
+        (error) => {
+          console.error('Erro no listener de pedidos:', error);
+          showToast('Falha ao sincronizar pedidos em tempo real.', 'error');
+        }
+      );
+    }
+
+    function syncMyLocalOrdersWithCloud(cloudList) {
+      if (!cloudList || cloudList.length === 0) return;
+      const map = new Map(myLocalOrders.map(o => [o.id, o]));
+      cloudList.forEach(order => {
+        const sameClient = order.clientId && userProfile.clientId && order.clientId === userProfile.clientId;
+        const sameName = userProfile.name && order.solicitante && order.solicitante.trim().toLowerCase() === userProfile.name.trim().toLowerCase();
+        if (sameClient || sameName) {
+          map.set(order.id, order);
+        }
+      });
+      myLocalOrders = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      saveJsonStorage(STORAGE_KEYS.myOrders, myLocalOrders);
+    }
+
+    // =========================================================
+    // 6. NOTIFICAÇÕES (NTFY PUSH + NAVEGADOR + SOM + WEBHOOK)
+    // =========================================================
+    async function dispatchOrderNotifications(order) {
+      const osLabel = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
+      const title = `Nova Requisição (${osLabel}): ${order.evento}`;
+      const itemsSummary = (order.items || [])
+        .map(g => `${g.category}: ` + g.items.map(i => `${i.qty}x ${i.name}`).join(', '))
+        .join('\n');
+
+      const bodyLines = [
+        `Solicitante: ${order.solicitante}`,
+        `Local: ${order.local} | Data: ${formatDateBR(order.dataEvento)}`,
+        `Total: ${order.totalUnits} itens`,
+        '',
+        itemsSummary
+      ];
+      if (order.observacoes) {
+        bodyLines.push('', `Obs: ${order.observacoes}`);
+      }
+      const fullMessage = bodyLines.join('\n');
+
+      // 1) Push via ntfy (chega no celular e computador)
+      const topic = (appSettings.ntfyTopic || '').trim();
+      const server = (appSettings.ntfyServer || 'https://ntfy.sh').replace(/\/+$/, '');
+      if (topic) {
+        try {
+          const ntfyUrl = `${server}/${encodeURIComponent(topic)}?title=${encodeURIComponent(title)}&priority=high&tags=loudspeaker,clipboard`;
+          await fetch(ntfyUrl, {
+            method: 'POST',
+            body: fullMessage
+          });
+        } catch (err) {
+          console.warn('Erro ao enviar push ntfy:', err);
+        }
+      }
+
+      // 2) Webhook opcional (Discord / Slack / n8n)
+      const webhook = (appSettings.webhookUrl || '').trim();
+      if (webhook) {
+        try {
+          const payload = webhook.includes('discord.com')
+            ? { content: `**${title}**\n\`\`\`\n${fullMessage.slice(0, 1800)}\n\`\`\`` }
+            : { title, text: fullMessage, order };
+          await fetch(webhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.warn('Erro ao enviar webhook:', err);
+        }
+      }
+    }
+
+    function playAlertSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.26);
+        });
+      } catch {}
+    }
+
+    function triggerLocalAlertNotification(order) {
+      playAlertSound();
+      const osLabel = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
+      showToast(`Novo pedido recebido: ${order.evento} (${order.solicitante})`, 'info');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`Nova Requisição (${osLabel})`, {
+            body: `${order.evento} • ${order.solicitante} • ${order.totalUnits} itens`,
+            tag: `req_${order.id}`
+          });
+        } catch {}
+      }
+    }
+
+    window.requestBrowserNotifications = async function () {
+      if (!('Notification' in window)) {
+        showToast('Este navegador não suporta notificações nativas.', 'warning');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateBrowserNotifStatus();
+      if (perm === 'granted') {
+        new Notification('Requisição de Material', { body: 'Notificações do navegador ativadas com sucesso!' });
+        playAlertSound();
+      } else {
+        showToast('Permissão de notificação não concedida.', 'warning');
+      }
+    };
+
+    function updateBrowserNotifStatus() {
+      const el = document.getElementById('browser-notif-status');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = 'Não suportado neste navegador';
+        return;
+      }
+      const map = {
+        granted: 'Ativadas ✓',
+        denied: 'Bloqueadas no navegador',
+        default: 'Aguardando permissão'
+      };
+      el.textContent = map[Notification.permission] || '';
+    }
+
+    window.testNtfyNotification = async function () {
+      const topic = document.getElementById('cfg-ntfy-topic').value.trim();
+      const server = (document.getElementById('cfg-ntfy-server').value.trim() || 'https://ntfy.sh').replace(/\/+$/, '');
+      if (!topic) {
+        showToast('Digite um nome de tópico primeiro (ex: almox-multimidia-joao).', 'error');
+        return;
+      }
+      try {
+        const testTitle = 'Teste - Requisição de Material';
+        const ntfyUrl = `${server}/${encodeURIComponent(topic)}?title=${encodeURIComponent(testTitle)}&priority=high&tags=white_check_mark`;
+        const res = await fetch(ntfyUrl, {
+          method: 'POST',
+          body: 'Notificação configurada! Os novos pedidos chegarão no seu PC e celular.'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showToast('Notificação de teste enviada! Verifique seu celular/PC.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível enviar para o ntfy. Verifique o endereço ou internet.', 'error');
+      }
+    };
+
+    window.openNtfyTopicPage = function () {
+      const topic = document.getElementById('cfg-ntfy-topic').value.trim();
+      const server = (document.getElementById('cfg-ntfy-server').value.trim() || 'https://ntfy.sh').replace(/\/+$/, '');
+      if (!topic) {
+        showToast('Informe o nome do tópico primeiro.', 'warning');
+        return;
+      }
+      window.open(`${server}/${encodeURIComponent(topic)}`, '_blank');
+    };
+
+    window.openSettingsModal = function () {
+      document.getElementById('cfg-ntfy-topic').value = appSettings.ntfyTopic || '';
+      document.getElementById('cfg-ntfy-server').value = appSettings.ntfyServer || 'https://ntfy.sh';
+      document.getElementById('cfg-webhook-url').value = appSettings.webhookUrl || '';
+      document.getElementById('cfg-warehouse-pin').value = appSettings.warehousePin || DEFAULT_APP_CONFIG.warehousePin;
+      document.getElementById('cfg-firebase-json').value = appSettings.firebaseConfig ? JSON.stringify(appSettings.firebaseConfig, null, 2) : '';
+      updateBrowserNotifStatus();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = function () {
+      document.getElementById('settings-modal').classList.add('hidden');
+    };
+
+    window.saveSettings = function () {
+      const ntfyTopic = document.getElementById('cfg-ntfy-topic').value.trim();
+      const ntfyServer = document.getElementById('cfg-ntfy-server').value.trim() || 'https://ntfy.sh';
+      const webhookUrl = document.getElementById('cfg-webhook-url').value.trim();
+      const warehousePin = document.getElementById('cfg-warehouse-pin').value.trim() || DEFAULT_APP_CONFIG.warehousePin;
+      const fbRaw = document.getElementById('cfg-firebase-json').value.trim();
+
+      let firebaseConfig = null;
+      if (fbRaw) {
+        try {
+          firebaseConfig = JSON.parse(fbRaw);
+        } catch {
+          showToast('O JSON do Firebase está inválido. Verifique as chaves e aspas.', 'error');
+          return;
+        }
+      }
+
+      const firebaseChanged = JSON.stringify(firebaseConfig) !== JSON.stringify(appSettings.firebaseConfig);
+      appSettings = { ntfyTopic, ntfyServer, webhookUrl, warehousePin, firebaseConfig };
+      saveJsonStorage(STORAGE_KEYS.settings, appSettings);
+      closeSettingsModal();
+      showToast('Configurações salvas!', 'success');
+
+      if (firebaseChanged) {
+        setTimeout(() => window.location.reload(), 600);
+      }
+    };
+
+    window.copyShareableConfigLink = async function () {
+      const payload = {
+        ntfyTopic: document.getElementById('cfg-ntfy-topic').value.trim(),
+        ntfyServer: document.getElementById('cfg-ntfy-server').value.trim() || 'https://ntfy.sh',
+        webhookUrl: document.getElementById('cfg-webhook-url').value.trim(),
+        firebaseConfig: null
+      };
+      const fbRaw = document.getElementById('cfg-firebase-json').value.trim();
+      if (fbRaw) {
+        try { payload.firebaseConfig = JSON.parse(fbRaw); } catch {}
+      }
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const baseUrl = window.location.href.split('#')[0];
+      const fullUrl = `${baseUrl}#cfg=${encoded}`;
+
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast('Link configurado copiado! Envie aos operadores (o PIN não vai no link).', 'success');
+      } catch {
+        prompt('Copie o link abaixo para enviar aos operadores:', fullUrl);
+      }
+    };
+
+    // =========================================================
+    // 7. CATÁLOGO, QUANTIDADES E ITENS EXTRAS
+    // =========================================================
+    window.renderCatalog = function () {
+      const container = document.getElementById('catalog-container');
+      const searchInput = document.getElementById('catalog-search');
+      const clearBtn = document.getElementById('clear-search-btn');
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      let html = '';
+      let totalMatches = 0;
+
+      CATALOG.forEach((cat) => {
+        const filteredItems = cat.items.filter((item) => {
+          if (!query) return true;
+          const matchName = item.name.toLowerCase().includes(query);
+          const matchDetails = (item.details || '').toLowerCase().includes(query);
+          const matchCat = cat.title.toLowerCase().includes(query);
+          return matchName || matchDetails || matchCat;
+        });
+
+        if (filteredItems.length === 0) return;
+        totalMatches += filteredItems.length;
+
+        const isOpen = query.length > 0 ? true : !!openCategories[cat.id];
+        const selectedInCat = cat.items.reduce((acc, it) => acc + (quantities[it.id] || 0), 0);
+
+        html += `
+          <div class="border border-slate-800/90 rounded-2xl bg-slate-950/60 overflow-hidden transition">
+            <button type="button" onclick="toggleCategory('${cat.id}')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-900/70 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">${cat.icon}</span>
+                <span class="font-bold text-sm sm:text-base text-white">${cat.title}</span>
+                ${selectedInCat > 0 ? `<span class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-emerald-500 text-slate-950">${selectedInCat}</span>` : ''}
+              </div>
+              <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-800/80 divide-y divide-slate-800/60">
+              ${filteredItems.map((item) => {
+                const qty = quantities[item.id] || 0;
+                const activeRow = qty > 0 ? 'bg-sky-500/10' : '';
+                return `
+                  <div class="px-4 py-3 flex items-center justify-between gap-3 ${activeRow} transition">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold ${qty > 0 ? 'text-sky-300' : 'text-slate-100'} leading-snug">${escapeHtml(item.name)}</p>
+                      ${item.details ? `<p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="updateQty('${item.id}', -1)" aria-label="Diminuir ${escapeHtml(item.name)}" class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg transition ${qty > 0 ? 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700' : 'bg-slate-900 text-slate-600 border border-slate-800/80'}">
+                        −
+                      </button>
+                      <input type="number" min="0" max="999" value="${qty}" onchange="setQty('${item.id}', this.value)" class="w-12 h-10 text-center bg-slate-900 border ${qty > 0 ? 'border-sky-500 text-sky-300 font-extrabold' : 'border-slate-800 text-slate-400 font-semibold'} rounded-xl text-sm outline-none" />
+                      <button type="button" onclick="updateQty('${item.id}', 1)" aria-label="Aumentar ${escapeHtml(item.name)}" class="w-10 h-10 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow-sm transition">
+                        +
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      if (totalMatches === 0) {
+        html = `
+          <div class="text-center py-8 px-4 border border-dashed border-slate-800 rounded-2xl">
+            <p class="text-sm text-slate-400">Nenhum equipamento encontrado para "<span class="text-white font-semibold">${escapeHtml(query)}</span>".</p>
+            <p class="text-xs text-slate-500 mt-1">Você pode acrescentá-lo na seção 3 em "Item fora da lista" ou nas observações.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      updateBottomSummary();
+    };
+
+    window.toggleCategory = function (catId) {
+      openCategories[catId] = !openCategories[catId];
+      renderCatalog();
+    };
+
+    window.toggleAllCategories = function (expand) {
+      CATALOG.forEach(c => openCategories[c.id] = expand);
+      renderCatalog();
+    };
+
+    window.clearSearch = function () {
+      document.getElementById('catalog-search').value = '';
+      renderCatalog();
+    };
+
+    window.updateQty = function (itemId, delta) {
+      const current = quantities[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete quantities[itemId];
+      } else {
+        quantities[itemId] = next;
+      }
+      renderCatalog();
+      if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+        renderCartModalBody();
+      }
+    };
+
+    window.setQty = function (itemId, rawValue) {
+      const val = parseInt(rawValue, 10);
+      if (isNaN(val) || val <= 0) {
+        delete quantities[itemId];
+      } else {
+        quantities[itemId] = Math.min(999, val);
+      }
+      renderCatalog();
+    };
+
+    window.addCustomItem = function () {
+      const nameInput = document.getElementById('custom-item-name');
+      const qtyInput = document.getElementById('custom-item-qty');
+      const name = nameInput.value.trim();
+      const qty = Math.max(1, Math.min(999, parseInt(qtyInput.value, 10) || 1));
+
+      if (!name) {
+        showToast('Digite o nome do item extra antes de adicionar.', 'warning');
+        return;
+      }
+
+      customItems.push({
+        id: 'extra_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        qty
+      });
+
+      nameInput.value = '';
+      qtyInput.value = '1';
+      renderCustomItems();
+      updateBottomSummary();
+    };
+
+    window.removeCustomItem = function (extraId) {
+      customItems = customItems.filter(it => it.id !== extraId);
+      renderCustomItems();
+      updateBottomSummary();
+      if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+        renderCartModalBody();
+      }
+    };
+
+    function renderCustomItems() {
+      const container = document.getElementById('custom-items-list');
+      if (customItems.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = customItems.map(it => `
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-extrabold">${it.qty}x</span>
+            <span class="text-white font-semibold truncate">${escapeHtml(it.name)}</span>
+          </div>
+          <button type="button" onclick="removeCustomItem('${it.id}')" class="text-rose-400 hover:text-rose-300 font-bold px-2 py-1">Remover</button>
+        </div>
+      `).join('');
+    }
+
+    function updateBottomSummary() {
+      const catalogUnits = Object.values(quantities).reduce((a, b) => a + b, 0);
+      const customUnits = customItems.reduce((a, b) => a + b.qty, 0);
+      const totalUnits = catalogUnits + customUnits;
+      const distinctTypes = Object.keys(quantities).length + customItems.length;
+
+      document.getElementById('cart-total-badge').textContent = totalUnits;
+      const textEl = document.getElementById('cart-summary-text');
+
+      if (totalUnits === 0) {
+        textEl.textContent = 'Nenhum item';
+      } else {
+        textEl.textContent = `${totalUnits} ${totalUnits === 1 ? 'unidade' : 'unidades'} (${distinctTypes} ${distinctTypes === 1 ? 'tipo' : 'tipos'})`;
+      }
+    }
+
+    // =========================================================
+    // 8. CARRINHO
+    // =========================================================
+    window.openCartDrawer = function () {
+      renderCartModalBody();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    };
+
+    window.closeCartDrawer = function () {
+      document.getElementById('cart-modal').classList.add('hidden');
+    };
+
+    window.clearCart = function () {
+      quantities = {};
+      customItems = [];
+      renderCatalog();
+      renderCustomItems();
+      renderCartModalBody();
+      showToast('Lista de itens zerada.', 'info');
+    };
+
+    function renderCartModalBody() {
+      const body = document.getElementById('cart-modal-body');
+      const selectedGroups = getSelectedItemsGrouped();
+
+      if (selectedGroups.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-8">
+            <p class="text-sm text-slate-400">Você ainda não adicionou nenhum material.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = selectedGroups.map(group => `
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">${escapeHtml(group.category)}</h4>
+          <div class="space-y-1.5">
+            ${group.items.map(it => `
+              <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
+                <div class="pr-2">
+                  <p class="text-sm font-semibold text-white">${escapeHtml(it.name)}</p>
+                  ${it.subItems ? `<p class="text-[11px] text-slate-400 mt-0.5">${it.subItems.map(escapeHtml).join(' • ')}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${it.isCustom ? `
+                    <span class="px-2 text-sm font-extrabold text-sky-300">${it.qty}x</span>
+                    <button onclick="removeCustomItem('${it.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">Excluir</button>
+                  ` : `
+                    <button onclick="updateQty('${it.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold">−</button>
+                    <span class="w-6 text-center text-sm font-extrabold text-sky-300">${it.qty}</span>
+                    <button onclick="updateQty('${it.id}', 1)" class="w-8 h-8 rounded-lg bg-sky-500 text-slate-950 font-extrabold">+</button>
+                  `}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getSelectedItemsGrouped() {
+      const groups = [];
+      CATALOG.forEach(cat => {
+        const chosen = [];
+        cat.items.forEach(it => {
+          const qty = quantities[it.id] || 0;
+          if (qty > 0) {
+            chosen.push({
+              id: it.id,
+              name: it.name,
+              qty,
+              subItems: it.subItems || null
+            });
+          }
+        });
+        if (chosen.length > 0) {
+          groups.push({ category: cat.title, items: chosen });
+        }
+      });
+
+      if (customItems.length > 0) {
+        groups.push({
+          category: 'Itens Extras (Fora da Lista)',
+          items: customItems.map(it => ({
+            id: it.id,
+            name: it.name,
+            qty: it.qty,
+            subItems: null,
+            isCustom: true
+          }))
+        });
+      }
+
+      return groups;
+    }
+
+    // =========================================================
+    // 9. ENVIO DO PEDIDO (O.S. OPCIONAL + HISTÓRICO + PUSH)
+    // =========================================================
+    window.submitOrder = async function () {
+      const evento = document.getElementById('inp-evento').value.trim();
+      const osNumber = document.getElementById('inp-os').value.trim(); // Opcional!
+      const solicitante = document.getElementById('inp-solicitante').value.trim();
+      const local = document.getElementById('inp-local').value.trim();
+      const dataEvento = document.getElementById('inp-data').value;
+      const observacoes = document.getElementById('inp-obs').value.trim();
+
+      if (!evento || !solicitante || !local || !dataEvento) {
+        showToast('Preencha Evento, Solicitante, Local e Data.', 'error');
+        return;
+      }
+
+      const groupedItems = getSelectedItemsGrouped();
+      if (groupedItems.length === 0) {
+        showToast('Selecione pelo menos 1 equipamento ou adicione um item extra.', 'error');
+        return;
+      }
+
+      // Atualiza o nome no perfil caso o operador tenha editado no campo
+      if (solicitante !== userProfile.name) {
+        userProfile.name = solicitante;
+        saveJsonStorage(STORAGE_KEYS.profile, userProfile);
+        applyUserProfileToUI();
+      }
+
+      const totalUnits = groupedItems.reduce((sum, g) => sum + g.items.reduce((s, i) => s + i.qty, 0), 0);
+      const now = new Date();
+      const orderPayload = {
+        evento,
+        osNumber: osNumber || '',
+        solicitante,
+        sector: userProfile.sector || '',
+        clientId: userProfile.clientId,
+        local,
+        dataEvento,
+        observacoes,
+        items: groupedItems,
+        totalUnits,
+        status: 'Pendente',
+        createdAtMs: now.getTime(),
+        createdAtFormatted: now.toLocaleString('pt-BR', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }),
+        createdByUid: currentUser ? currentUser.uid : 'local'
+      };
+
+      const btn = document.getElementById('btn-submit-order');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      try {
+        if (db && currentUser) {
+          const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado');
+          const docRef = await addDoc(ordersCol, orderPayload);
+          orderPayload.id = docRef.id;
+        } else {
+          orderPayload.id = 'local_' + Date.now();
+          allOrders.unshift(orderPayload);
+          saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
+          updatePendingBadge();
+          renderOrdersList();
+          if (syncChannel) {
+            syncChannel.postMessage({ type: 'NEW_ORDER_LOCAL', order: orderPayload });
+          }
+        }
+
+        // Salvar no histórico pessoal do dispositivo do operador
+        myLocalOrders.unshift(orderPayload);
+        saveJsonStorage(STORAGE_KEYS.myOrders, myLocalOrders);
+        renderMyOrders();
+
+        // Disparar notificações (ntfy PC+Celular / Webhook)
+        await dispatchOrderNotifications(orderPayload);
+
+        openSuccessModal(orderPayload);
+        resetOperatorForm();
+      } catch (err) {
+        console.error('Erro ao enviar requisição:', err);
+        showToast('Erro ao enviar o pedido. Tente novamente.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    };
+
+    function resetOperatorForm() {
+      document.getElementById('inp-evento').value = '';
+      document.getElementById('inp-os').value = '';
+      document.getElementById('inp-local').value = '';
+      document.getElementById('inp-obs').value = '';
+      document.getElementById('inp-solicitante').value = userProfile.name || '';
+      quantities = {};
+      customItems = [];
+      renderCustomItems();
+      renderCatalog();
+    }
+
+    function openSuccessModal(order) {
+      const osText = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
+      document.getElementById('success-os-badge').textContent = `${osText} • ${order.evento}`;
+      document.getElementById('btn-success-pdf').onclick = () => generateOrderPDF(order);
+      document.getElementById('btn-success-whatsapp').onclick = () => shareOrderWhatsApp(order);
+      document.getElementById('success-modal').classList.remove('hidden');
+    }
+
+    window.closeSuccessModal = function () {
+      document.getElementById('success-modal').classList.add('hidden');
+    };
+
+    function shareOrderWhatsApp(order) {
+      let text = `*REQUISIÇÃO DE MATERIAL*\n`;
+      text += `*O.S. Sysman:* ${order.osNumber || 'Não informada'}\n`;
+      text += `*Evento:* ${order.evento}\n`;
+      text += `*Solicitante:* ${order.solicitante}\n`;
+      text += `*Local:* ${order.local}\n`;
+      text += `*Data:* ${formatDateBR(order.dataEvento)}\n\n`;
+      text += `*MATERIAIS SOLICITADOS:*\n`;
+
+      order.items.forEach(g => {
+        text += `\n_${g.category}:_\n`;
+        g.items.forEach(it => {
+          text += `• ${it.qty}x ${it.name}\n`;
+        });
+      });
+
+      if (order.observacoes) {
+        text += `\n*Obs:* ${order.observacoes}`;
+      }
+
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    // =========================================================
+    // 10. HISTÓRICO PESSOAL DO OPERADOR ("MEUS PEDIDOS")
+    // =========================================================
+    function getMyOrdersFiltered() {
+      const myName = (userProfile.name || '').trim().toLowerCase();
+      return myLocalOrders.filter(o => {
+        if (o.clientId && userProfile.clientId && o.clientId === userProfile.clientId) return true;
+        if (myName && (o.solicitante || '').trim().toLowerCase() === myName) return true;
+        return !userProfile.name;
+      });
+    }
+
+    function renderMyOrders() {
+      const list = getMyOrdersFiltered();
+      const badge = document.getElementById('my-orders-badge');
+      badge.textContent = list.length;
+      badge.classList.toggle('hidden', list.length === 0);
+
+      const container = document.getElementById('my-orders-container');
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#111827]/90 border border-slate-800 rounded-3xl p-10 text-center space-y-2">
+            <p class="text-base font-bold text-slate-300">Você ainda não enviou nenhum pedido</p>
+            <p class="text-xs text-slate-500">Seus pedidos ficarão salvos aqui no seu aparelho para consulta rápida.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(order => {
+        const osLabel = order.osNumber ? `O.S. #${escapeHtml(order.osNumber)}` : 'Sem O.S.';
+        const badgeStyle = getStatusStyle(order.status);
+        return `
+          <div class="bg-[#111827]/90 hover:bg-[#111827] border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openHistoryDetail('${order.id}')">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">${osLabel}</span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(order.createdAtFormatted || '')}</span>
+              </div>
+              <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                <span>📍 ${escapeHtml(order.local)}</span>
+                <span>📅 ${formatDateBR(order.dataEvento)}</span>
+                <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+              <button onclick="openHistoryDetail('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                Detalhes
+              </button>
+              <button onclick="repeatOrder('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-bold transition">
+                Repetir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openHistoryDetail = function (orderId) {
+      const order = myLocalOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('hist-os-tag').textContent = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
+      const st = document.getElementById('hist-status-tag');
+      st.textContent = order.status;
+      st.className = `px-2.5 py-0.5 rounded-md text-xs font-bold ${getStatusStyle(order.status)}`;
+      document.getElementById('hist-evento-title').textContent = order.evento;
+
+      document.getElementById('btn-hist-pdf').onclick = () => generateOrderPDF(order);
+      document.getElementById('btn-hist-repeat').onclick = () => {
+        closeHistoryDetail();
+        repeatOrder(order.id);
+      };
+
+      document.getElementById('history-detail-body').innerHTML = renderOrderItemsMarkup(order);
+      document.getElementById('history-detail-modal').classList.remove('hidden');
+    };
+
+    window.closeHistoryDetail = function () {
+      document.getElementById('history-detail-modal').classList.add('hidden');
+    };
+
+    window.repeatOrder = function (orderId) {
+      const order = myLocalOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      quantities = {};
+      customItems = [];
+      const catalogIds = new Set(CATALOG.flatMap(c => c.items.map(i => i.id)));
+
+      (order.items || []).forEach(group => {
+        (group.items || []).forEach(it => {
+          if (catalogIds.has(it.id)) {
+            quantities[it.id] = it.qty;
+          } else {
+            customItems.push({
+              id: 'extra_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: it.name,
+              qty: it.qty
+            });
+          }
+        });
+      });
+
+      document.getElementById('inp-evento').value = order.evento || '';
+      document.getElementById('inp-local').value = order.local || '';
+      document.getElementById('inp-obs').value = order.observacoes || '';
+
+      renderCatalog();
+      renderCustomItems();
+      switchTab('operator');
+      showToast('Itens carregados! Ajuste a data ou o que precisar e envie.', 'info');
+    };
+
+    // =========================================================
+    // 11. PAINEL DO ALMOXARIFADO & NAVEGAÇÃO
+    // =========================================================
+    window.switchTab = function (tab) {
+      if (tab === 'warehouse' && !isWarehouseUnlocked) {
+        handleWarehouseAccessClick();
+        return;
+      }
+
+      currentTab = tab;
+      const opView = document.getElementById('view-operator');
+      const histView = document.getElementById('view-history');
+      const whView = document.getElementById('view-warehouse');
+      const bottomBar = document.getElementById('operator-bottom-bar');
+
+      const tabOp = document.getElementById('tab-operator');
+      const tabHist = document.getElementById('tab-history');
+      const tabWh = document.getElementById('tab-warehouse');
+
+      const activeClass = 'flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow';
+      const inactiveClass = 'flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white';
+
+      opView.classList.toggle('hidden', tab !== 'operator');
+      histView.classList.toggle('hidden', tab !== 'history');
+      whView.classList.toggle('hidden', tab !== 'warehouse');
+      bottomBar.classList.toggle('hidden', tab !== 'operator');
+
+      tabOp.className = tab === 'operator' ? activeClass : inactiveClass;
+      tabHist.className = tab === 'history' ? activeClass : inactiveClass;
+      if (isWarehouseUnlocked) {
+        tabWh.className = tab === 'warehouse' ? activeClass : inactiveClass;
+      }
+
+      if (tab === 'history') renderMyOrders();
+      if (tab === 'warehouse') renderOrdersList();
+    };
+
+    window.setStatusFilter = function (status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === status) {
+          btn.className = 'status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-sky-500 text-slate-950';
+        } else {
+          btn.className = 'status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+      renderOrdersList();
+    };
+
+    function updatePendingBadge() {
+      const pendingCount = allOrders.filter(o => o.status === 'Pendente').length;
+      const badge = document.getElementById('pending-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+    }
+
+    window.renderOrdersList = function () {
+      const container = document.getElementById('orders-list-container');
+      if (!container) return;
+      const search = (document.getElementById('warehouse-search')?.value || '').trim().toLowerCase();
+
+      const filtered = allOrders.filter(order => {
+        const matchStatus = currentStatusFilter === 'ALL' || order.status === currentStatusFilter;
+        if (!matchStatus) return false;
+        if (!search) return true;
+        return (
+          (order.osNumber || '').toLowerCase().includes(search) ||
+          (order.evento || '').toLowerCase().includes(search) ||
+          (order.solicitante || '').toLowerCase().includes(search) ||
+          (order.local || '').toLowerCase().includes(search)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#111827]/90 border border-slate-800 rounded-3xl p-10 text-center space-y-2">
+            <p class="text-base font-bold text-slate-300">Nenhum pedido encontrado</p>
+            <p class="text-xs text-slate-500">Os pedidos enviados aparecerão aqui automaticamente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(order => {
+        const badgeStyle = getStatusStyle(order.status);
+        const osBadge = order.osNumber
+          ? `<span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">O.S. #${escapeHtml(order.osNumber)}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">Sem O.S.</span>`;
+
+        return `
+          <div class="bg-[#111827]/90 hover:bg-[#111827] border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openOrderDetail('${order.id}')">
+              <div class="flex flex-wrap items-center gap-2">
+                ${osBadge}
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
+                <span class="text-[11px] text-slate-500">Enviado em ${escapeHtml(order.createdAtFormatted || '')}</span>
+              </div>
+              <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                <span>👤 <strong class="text-slate-300">${escapeHtml(order.solicitante)}</strong></span>
+                <span>📍 ${escapeHtml(order.local)}</span>
+                <span>📅 Evento: <strong class="text-slate-300">${formatDateBR(order.dataEvento)}</strong></span>
+                <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+              <button onclick="openOrderDetail('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                Ver Itens
+              </button>
+              <button onclick="quickDownloadPDF('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>PDF Sysman</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    function renderOrderItemsMarkup(order) {
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs">
+          <div>
+            <span class="text-slate-500 block">Solicitante</span>
+            <strong class="text-white text-sm">${escapeHtml(order.solicitante)}</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Local</span>
+            <strong class="text-white text-sm">${escapeHtml(order.local)}</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Data do Evento</span>
+            <strong class="text-white text-sm">${formatDateBR(order.dataEvento)}</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Recebido em</span>
+            <strong class="text-slate-300 text-sm">${escapeHtml(order.createdAtFormatted || '-')}</strong>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Materiais Solicitados (${order.totalUnits} unidades)</h4>
+          ${(order.items || []).map(group => `
+            <div class="border border-slate-800 rounded-xl overflow-hidden">
+              <div class="bg-slate-800/70 px-3.5 py-2 text-xs font-bold text-sky-400">${escapeHtml(group.category)}</div>
+              <div class="divide-y divide-slate-800/70 bg-slate-950/60">
+                ${group.items.map(it => `
+                  <div class="px-3.5 py-2.5 flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-white">${escapeHtml(it.name)}</p>
+                      ${it.subItems && it.subItems.length > 0 ? `
+                        <ul class="mt-1 space-y-0.5 text-[11px] text-slate-400 pl-3 border-l-2 border-sky-500/40">
+                          ${it.subItems.map(sub => `<li>${escapeHtml(sub)}</li>`).join('')}
+                        </ul>
+                      ` : ''}
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-emerald-400 shrink-0">
+                      ${it.qty}x
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${order.observacoes ? `
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5">
+            <span class="text-xs font-bold text-amber-400 block mb-1">Observações:</span>
+            <p class="text-sm text-slate-200 whitespace-pre-line">${escapeHtml(order.observacoes)}</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function resetDeleteButton() {
+      const btn = document.getElementById('btn-detail-delete');
+      if (!btn) return;
+      btn.dataset.confirming = 'false';
+      btn.textContent = 'Excluir';
+      btn.classList.remove('bg-rose-600', 'text-white');
+    }
+
+    window.openOrderDetail = function (orderId) {
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) return;
+      selectedOrderForModal = order;
+      resetDeleteButton();
+      renderOrderDetailContent(order);
+      document.getElementById('order-detail-modal').classList.remove('hidden');
+    };
+
+    window.closeOrderDetail = function () {
+      selectedOrderForModal = null;
+      resetDeleteButton();
+      document.getElementById('order-detail-modal').classList.add('hidden');
+    };
+
+    function renderOrderDetailContent(order) {
+      document.getElementById('detail-os-tag').textContent = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
+      const statusTag = document.getElementById('detail-status-tag');
+      statusTag.textContent = order.status;
+      statusTag.className = `px-2.5 py-0.5 rounded-md text-xs font-bold ${getStatusStyle(order.status)}`;
+
+      document.getElementById('detail-evento-title').textContent = order.evento;
+      document.getElementById('detail-status-select').value = order.status;
+
+      document.getElementById('btn-detail-pdf').onclick = () => generateOrderPDF(order);
+      document.getElementById('btn-detail-print').onclick = () => printOrderSheet(order);
+      document.getElementById('btn-detail-delete').onclick = () => deleteOrder(order.id);
+
+      const body = document.getElementById('order-detail-body');
+      body.innerHTML = `
+        <!-- Edição rápida de Nº da O.S. pelo Almoxarifado -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-sky-400">Número da O.S. (Sysman)</span>
+            <p class="text-[11px] text-slate-400">Se o solicitante enviou sem O.S., você pode preencher ou corrigir aqui.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="detail-edit-os" value="${escapeHtml(order.osNumber || '')}" placeholder="Ex: 45892" class="w-36 bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none" />
+            <button type="button" onclick="saveOrderOsNumber()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">Salvar O.S.</button>
+          </div>
+        </div>
+        ${renderOrderItemsMarkup(order)}
+      `;
+    }
+
+    window.saveOrderOsNumber = async function () {
+      if (!selectedOrderForModal) return;
+      const newOs = (document.getElementById('detail-edit-os')?.value || '').trim();
+      const orderId = selectedOrderForModal.id;
+
+      try {
+        if (db && currentUser && !orderId.startsWith('local_')) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', orderId);
+          await updateDoc(docRef, { osNumber: newOs });
+        } else {
+          selectedOrderForModal.osNumber = newOs;
+          saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
+          updateLocalHistoryOrder(orderId, { osNumber: newOs });
+          renderOrdersList();
+          renderOrderDetailContent(selectedOrderForModal);
+          if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
+        }
+        showToast(newOs ? `O.S. #${newOs} salva!` : 'O.S. removida.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar O.S.', 'error');
+      }
+    };
+
+    window.changeCurrentOrderStatus = async function (newStatus) {
+      if (!selectedOrderForModal) return;
+      const orderId = selectedOrderForModal.id;
+      try {
+        if (db && currentUser && !orderId.startsWith('local_')) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', orderId);
+          await updateDoc(docRef, { status: newStatus });
+        } else {
+          selectedOrderForModal.status = newStatus;
+          saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
+          updateLocalHistoryOrder(orderId, { status: newStatus });
+          updatePendingBadge();
+          renderOrdersList();
+          renderOrderDetailContent(selectedOrderForModal);
+          if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
+        }
+        showToast(`Status atualizado para "${newStatus}".`, 'success');
+      } catch (err) {
+        console.error('Erro ao atualizar status:', err);
+        showToast('Erro ao atualizar status.', 'error');
+      }
+    };
+
+    function updateLocalHistoryOrder(orderId, patch) {
+      const idx = myLocalOrders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        myLocalOrders[idx] = { ...myLocalOrders[idx], ...patch };
+        saveJsonStorage(STORAGE_KEYS.myOrders, myLocalOrders);
+        renderMyOrders();
+      }
+    }
+
+    async function deleteOrder(orderId) {
+      const btn = document.getElementById('btn-detail-delete');
+      if (btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        btn.textContent = 'Confirmar Exclusão?';
+        btn.classList.add('bg-rose-600', 'text-white');
+        setTimeout(() => {
+          if (btn && btn.dataset.confirming === 'true') {
+            resetDeleteButton();
+          }
+        }, 3500);
+        return;
+      }
+
+      try {
+        if (db && currentUser && !orderId.startsWith('local_')) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', orderId));
+        } else {
+          allOrders = allOrders.filter(o => o.id !== orderId);
+          saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
+          updatePendingBadge();
+          renderOrdersList();
+          if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
+        }
+        closeOrderDetail();
+        showToast('Requisição excluída.', 'info');
+      } catch (err) {
+        console.error('Erro ao excluir:', err);
+        showToast('Erro ao excluir pedido.', 'error');
+      }
+    }
+
+    window.quickDownloadPDF = function (orderId) {
+      const order = allOrders.find(o => o.id === orderId);
+      if (order) generateOrderPDF(order);
+    };
+
+    // =========================================================
+    // 12. GERAÇÃO DE PDF OFICIAL A4 / IMPRESSÃO
+    // =========================================================
+    function buildA4DocumentHTML(order) {
+      const rowsHtml = (order.items || []).map(group => {
+        const categoryHeader = `
+          <tr style="background-color: #e2e8f0;">
+            <td colspan="3" style="padding: 6px 10px; font-weight: 700; font-size: 11px; text-transform: uppercase; color: #0f172a; border: 1px solid #94a3b8;">
+              ${escapeHtml(group.category)}
+            </td>
+          </tr>
+        `;
+
+        const itemRows = group.items.map(it => {
+          const subHtml = (it.subItems && it.subItems.length > 0)
+            ? `<div style="margin-top: 3px; font-size: 10px; color: #334155; padding-left: 8px; border-left: 2px solid #64748b;">
+                ${it.subItems.map(s => `<div>• ${escapeHtml(s)}</div>`).join('')}
+               </div>`
+            : '';
+
+          return `
+            <tr>
+              <td style="padding: 6px 8px; text-align: center; font-weight: 700; font-size: 12px; border: 1px solid #94a3b8; width: 65px; vertical-align: top;">
+                ${it.qty}
+              </td>
+              <td style="padding: 6px 10px; font-size: 11.5px; border: 1px solid #94a3b8; vertical-align: top;">
+                <div style="font-weight: 600; color: #0f172a;">${escapeHtml(it.name)}</div>
+                ${subHtml}
+              </td>
+              <td style="padding: 6px 8px; text-align: center; font-size: 11px; border: 1px solid #94a3b8; width: 95px; vertical-align: middle; color: #475569;">
+                [ &nbsp;&nbsp; ] Saída<br/>[ &nbsp;&nbsp; ] Retorno
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return categoryHeader + itemRows;
+      }).join('');
+
+      const osDisplay = order.osNumber ? `#${escapeHtml(order.osNumber)}` : 'Sem O.S.';
+
+      return `
+        <div id="print-preview-sheet" style="font-family: Arial, sans-serif; color: #0f172a; background: #ffffff; padding: 14mm 14mm; box-sizing: border-box; width: 210mm;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+            <tr>
+              <td style="border: 1.5px solid #0f172a; padding: 8px 10px; width: 58px; text-align: center; background-color: #ffffff;">
+                <img src="./icons/icon-192.png" alt="Logo" onerror="this.style.display='none'" style="width: 42px; height: 42px; object-fit: contain; display: block; margin: 0 auto;" />
+              </td>
+              <td style="border: 1.5px solid #0f172a; padding: 10px 14px; background-color: #0f172a; color: #ffffff;">
+                <div style="font-size: 15px; font-weight: 800; letter-spacing: 0.4px;">REQUISIÇÃO DE MATERIAL — ALMOXARIFADO MULTIMÍDIA</div>
+                <div style="font-size: 10.5px; color: #cbd5e1; margin-top: 2px;">Documento de Controle de Saída/Retorno &bull; Arquivo Sysman</div>
+              </td>
+              <td style="border: 1.5px solid #0f172a; padding: 8px 14px; text-align: center; width: 155px; background-color: #f8fafc;">
+                <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #475569;">Nº DA O.S. (SYSMAN)</div>
+                <div style="font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px;">${osDisplay}</div>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11.5px;">
+            <tr>
+              <td colspan="2" style="border: 1px solid #94a3b8; padding: 7px 10px;">
+                <span style="font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px;">Evento:</span>
+                <span style="font-weight: 700; font-size: 12.5px; margin-left: 6px;">${escapeHtml(order.evento)}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #94a3b8; padding: 7px 10px; width: 55%;">
+                <span style="font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px;">Solicitante:</span>
+                <span style="margin-left: 6px; font-weight: 600;">${escapeHtml(order.solicitante)}</span>
+              </td>
+              <td style="border: 1px solid #94a3b8; padding: 7px 10px; width: 45%;">
+                <span style="font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px;">Data do Evento:</span>
+                <span style="margin-left: 6px; font-weight: 700;">${formatDateBR(order.dataEvento)}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #94a3b8; padding: 7px 10px;">
+                <span style="font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px;">Local:</span>
+                <span style="margin-left: 6px; font-weight: 600;">${escapeHtml(order.local)}</span>
+              </td>
+              <td style="border: 1px solid #94a3b8; padding: 7px 10px;">
+                <span style="font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px;">Emissão:</span>
+                <span style="margin-left: 6px;">${escapeHtml(order.createdAtFormatted || '')}</span>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+            <thead>
+              <tr style="background-color: #1e293b; color: #ffffff; font-size: 10.5px; text-transform: uppercase;">
+                <th style="padding: 7px 8px; border: 1px solid #0f172a; text-align: center; width: 65px;">Qtd.</th>
+                <th style="padding: 7px 10px; border: 1px solid #0f172a; text-align: left;">Equipamento / Descrição</th>
+                <th style="padding: 7px 8px; border: 1px solid #0f172a; text-align: center; width: 95px;">Conferência</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+            <tfoot>
+              <tr style="background-color: #f8fafc;">
+                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: center; font-weight: 800; font-size: 12px;">${order.totalUnits}</td>
+                <td colspan="2" style="padding: 6px 10px; border: 1px solid #94a3b8; font-size: 11px; font-weight: 700; color: #334155;">TOTAL DE ITENS REQUISITADOS</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div style="border: 1px solid #94a3b8; padding: 8px 10px; margin-bottom: 24px; min-height: 44px; background-color: #f8fafc;">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #334155; margin-bottom: 3px;">Observações:</div>
+            <div style="font-size: 11px; color: #0f172a; white-space: pre-line;">${order.observacoes ? escapeHtml(order.observacoes) : 'Sem observações adicionais.'}</div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-top: 28px;">
+            <tr>
+              <td style="width: 47%; text-align: center; padding-top: 24px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
+                Nome / Assinatura do Responsável (Solicitante)
+              </td>
+              <td style="width: 6%;"></td>
+              <td style="width: 47%; text-align: center; padding-top: 24px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
+                Assinatura do Almoxarifado
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    window.generateOrderPDF = async function (order) {
+      showToast('Gerando PDF oficial...', 'info');
+      const container = document.getElementById('pdf-render-container');
+      container.innerHTML = buildA4DocumentHTML(order);
+      const element = document.getElementById('print-preview-sheet');
+
+      const safeOs = (order.osNumber || 'SemOS').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeEvento = (order.evento || 'Evento').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 28);
+      const filename = `Requisicao_${safeOs}_${safeEvento}.pdf`;
+
+      const opt = {
+        margin: 0,
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      try {
+        if (typeof html2pdf !== 'undefined') {
+          await html2pdf().set(opt).from(element).save();
+          showToast(`PDF "${filename}" baixado com sucesso!`, 'success');
+        } else {
+          window.print();
+        }
+      } catch (err) {
+        console.error('Erro ao gerar PDF:', err);
+        showToast('Abrindo janela de impressão alternativa...', 'warning');
+        window.print();
+      }
+    };
+
+    function printOrderSheet(order) {
+      const container = document.getElementById('pdf-render-container');
+      container.innerHTML = buildA4DocumentHTML(order);
+      window.print();
+    }
+
+    // =========================================================
+    // 13. UTILITÁRIOS
+    // =========================================================
+    function getLocalTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getStatusStyle(status) {
+      if (status === 'Separado / Entregue') {
+        return 'bg-amber-500/15 border border-amber-500/30 text-amber-400';
+      }
+      if (status === 'Arquivado no Sysman') {
+        return 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400';
+      }
+      return 'bg-indigo-500/20 border border-indigo-500/30 text-indigo-300';
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-sky-500/50 text-sky-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // =========================================================
+    // PWA: INSTALAÇÃO E SERVICE WORKER
+    // =========================================================
+    let deferredInstallPrompt = null;
+    const isStandalonePWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn && !isStandalonePWA) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+      showToast('Aplicativo instalado com sucesso!', 'success');
+    });
+
+    window.triggerPwaInstall = async function () {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      if (isIosDevice && !isStandalonePWA) {
+        document.getElementById('ios-install-modal').classList.remove('hidden');
+        return;
+      }
+      showToast('Use o menu do navegador e toque em "Instalar aplicativo" ou "Adicionar à tela inicial".', 'info');
+    };
+
+    window.closeIosInstallModal = function () {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    };
+
+    function initPWA() {
+      if (isIosDevice && !isStandalonePWA) {
+        const btn = document.getElementById('btn-install-pwa');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+        }
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker não registrado:', err);
+        });
+      }
+    }
+
+    // =========================================================
+    // INICIALIZAÇÃO
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inp-data').value = getLocalTodayISO();
+      updateWarehouseNavVisibility();
+      applyUserProfileToUI();
+      renderCatalog();
+      renderMyOrders();
+      updatePendingBadge();
+      initFirebase();
+      initPWA();
+
+      // Se o solicitante ainda não se identificou, abre o modal rápido
+      if (!userProfile.name) {
+        openProfileModal(true);
+      }
+    });
+  </script>
+</body>
+</html>
