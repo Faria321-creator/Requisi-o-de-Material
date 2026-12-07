@@ -154,7 +154,27 @@
     <!-- ========================================================= -->
     <!-- CONTEÚDO PRINCIPAL                                        -->
     <!-- ========================================================= -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-32">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-32 space-y-4">
+
+      <!-- Banner Vermelho de Pendência de Devolução (Operador) -->
+      <div id="operator-pending-banner" class="hidden bg-rose-950/95 border-2 border-rose-500/70 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-rose-950/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p id="operator-pending-title" class="text-sm sm:text-base font-extrabold text-rose-200"></p>
+              <div id="operator-pending-details" class="text-xs text-rose-100/90 space-y-0.5"></div>
+            </div>
+          </div>
+          <button type="button" onclick="switchTab('history')" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs shrink-0 transition">
+            Ver Pendências em Meus Pedidos
+          </button>
+        </div>
+      </div>
 
       <!-- ======================================================= -->
       <!-- ABA 1: NOVO PEDIDO (OPERADOR - SOMENTE LISTA E FORM)    -->
@@ -331,7 +351,7 @@
           </div>
 
           <!-- Resumo Numérico / Atalhos de Status -->
-          <div id="central-stats-row" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center"></div>
+          <div id="central-stats-row" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center"></div>
 
           <!-- Filtros e Busca -->
           <div class="flex flex-col md:flex-row gap-3">
@@ -346,7 +366,8 @@
               <button onclick="setStatusFilter('ALL')" data-filter="ALL" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-sky-500 text-slate-950">Todos</button>
               <button onclick="setStatusFilter('Pendente')" data-filter="Pendente" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Pendentes</button>
               <button onclick="setStatusFilter('Separado')" data-filter="Separado" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Separados</button>
-              <button onclick="setStatusFilter('Entregue')" data-filter="Entregue" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Entregues</button>
+              <button onclick="setStatusFilter('Entregue / Em Uso')" data-filter="Entregue / Em Uso" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Entregues / Em Uso</button>
+              <button onclick="setStatusFilter('Devolução Parcial / Pendente')" data-filter="Devolução Parcial / Pendente" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-rose-300 hover:bg-slate-700">Devolução Parcial</button>
               <button onclick="setStatusFilter('Baixado (Devolvido)')" data-filter="Baixado (Devolvido)" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Baixados</button>
               <button onclick="setStatusFilter('Arquivado no Sysman')" data-filter="Arquivado no Sysman" class="status-filter-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">Sysman</button>
             </div>
@@ -391,7 +412,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: IDENTIFICAÇÃO DO SOLICITANTE (PERFIL LOCAL)        -->
+  <!-- MODAL: IDENTIFICAÇÃO DO OPERADOR / GESTOR (PERFIL LOCAL)  -->
   <!-- ========================================================= -->
   <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111827] border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
@@ -399,8 +420,8 @@
         <div class="flex items-center gap-3">
           <img src="./icons/logo-full.png" alt="Logo Requisição de Material" class="w-14 h-14 rounded-2xl object-contain bg-white p-1 shadow-md shrink-0" />
           <div>
-            <h3 class="text-lg font-extrabold text-white">Identificação do Solicitante</h3>
-            <p class="text-xs text-slate-400">Salvo neste aparelho para preencher seus pedidos</p>
+            <h3 class="text-lg font-extrabold text-white">Acesso & Identificação</h3>
+            <p class="text-xs text-slate-400">Histórico vinculado ao seu nome e equipe</p>
           </div>
         </div>
         <button type="button" id="btn-close-profile-modal" onclick="closeProfileModal()" class="hidden p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
@@ -412,18 +433,29 @@
 
       <div class="space-y-3">
         <div>
-          <label for="profile-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Seu Nome Completo *</label>
-          <input type="text" id="profile-name-input" placeholder="Ex: João Vitor Faria" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserProfile();}" />
+          <label for="profile-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Operador (Primeiro e segundo nome) *</label>
+          <input type="text" id="profile-name-input" placeholder="Ex: João Carlos" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
         </div>
         <div>
-          <label for="profile-sector-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Setor / Equipe <span class="text-slate-500 font-normal">(opcional)</span></label>
-          <input type="text" id="profile-sector-input" placeholder="Ex: Multimídia / Eventos / Áudio" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
+          <label for="profile-sector-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Setor / Equipe *</label>
+          <select id="profile-sector-input" onchange="onLoginSectorChange()" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white outline-none">
+            <option value="Operação de Áudio">Operação de Áudio</option>
+            <option value="Operação de Vídeo / Multimídia">Operação de Vídeo / Multimídia</option>
+            <option value="Eventos / Produção">Eventos / Produção</option>
+            <option value="Almoxarifado">Almoxarifado</option>
+            <option value="Outro Setor">Outro Setor</option>
+          </select>
+        </div>
+        <div>
+          <label for="profile-pin-input" class="block text-xs font-semibold text-slate-300 mb-1.5">PIN de Acesso *</label>
+          <input type="password" id="profile-pin-input" inputmode="numeric" placeholder="Digite o PIN" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm tracking-[0.25em] font-bold text-white placeholder-slate-500 placeholder:tracking-normal placeholder:font-normal outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserProfile();}" />
+          <p id="profile-pin-hint" class="text-[11px] text-slate-400 mt-1.5">Operadores utilizam o PIN padrão <strong class="text-sky-400">123</strong>.</p>
         </div>
       </div>
 
       <div class="flex gap-2">
         <button type="button" onclick="saveUserProfile()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-extrabold text-sm transition">
-          Salvar e Continuar
+          Entrar e Continuar
         </button>
       </div>
     </div>
@@ -578,7 +610,8 @@
           <select id="detail-status-select" onchange="changeCurrentOrderStatus(this.value)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-sky-500">
             <option value="Pendente">Pendente</option>
             <option value="Separado">Separado</option>
-            <option value="Entregue">Entregue (Enviado)</option>
+            <option value="Entregue / Em Uso">Entregue / Em Uso</option>
+            <option value="Devolução Parcial / Pendente">Devolução Parcial / Pendente</option>
             <option value="Baixado (Devolvido)">Baixado (Devolvido)</option>
             <option value="Arquivado no Sysman">Arquivado no Sysman</option>
           </select>
@@ -587,6 +620,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-detail-delete" class="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold transition">
             Excluir
+          </button>
+          <button id="btn-detail-collect-pending" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+            Cobrar Pendência (WhatsApp)
           </button>
           <button id="btn-detail-notify-op" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
             Avisar Solicitante
@@ -699,6 +735,17 @@
           </div>
         </div>
 
+        <!-- Bloco 5: Zerar Registros e Histórico -->
+        <div class="bg-rose-950/30 border border-rose-500/40 rounded-2xl p-4 space-y-2.5">
+          <h4 class="text-sm font-bold text-rose-400">5. Zerar Registros e Histórico (Nuvem + Local)</h4>
+          <p class="text-slate-300 leading-relaxed">
+            Apaga permanentemente todos os pedidos gravados no Firebase e no histórico local deste aparelho (útil após testes ou reinício de ciclo).
+          </p>
+          <button type="button" id="btn-wipe-all-records" onclick="clearAllCloudAndLocalOrders()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+            Zerar Todos os Registros e Histórico
+          </button>
+        </div>
+
       </div>
 
       <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-2">
@@ -724,6 +771,30 @@
       <button type="button" onclick="closeIosInstallModal()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
         Entendi
       </button>
+    </div>
+  </div>
+
+  <!-- Modal: Alerta de Pendência antes de Novo Pedido (Operador) -->
+  <div id="pending-warning-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border-2 border-rose-500/70 w-full max-w-md rounded-3xl p-6 shadow-2xl shadow-rose-950/40 space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 flex items-center justify-center mx-auto">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div class="space-y-2 text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-extrabold uppercase tracking-wider">Pendência de Devolução</span>
+        <h3 class="text-lg font-extrabold text-white">Você possui equipamentos pendentes de devolução!</h3>
+        <div id="pending-warning-list" class="text-left text-xs text-rose-100 bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5 space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button type="button" onclick="closePendingWarningModal(true)" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+          Ver Meus Pedidos
+        </button>
+        <button type="button" onclick="confirmSubmitWithPending()" class="flex-1 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition">
+          Estou ciente, enviar mesmo assim
+        </button>
+      </div>
     </div>
   </div>
 
@@ -758,13 +829,15 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, getDocs, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
     // 0. CONFIGURAÇÃO PADRÃO (PODE EDITAR DIRETO NO ARQUIVO)
     // =========================================================
     const DEFAULT_APP_CONFIG = {
       warehousePin: '2026',
+      operatorPin: '123',
+      warehouseManagerName: 'João Vitor Toledo',
       ntfyServer: 'https://ntfy.sh',
       ntfyTopic: 'almox-multimidia-joao-9284',
       webhookUrl: '',      // Opcional: Discord / Slack / n8n
@@ -778,14 +851,34 @@
       }
     };
 
+    const PRODUCTION_EPOCH = 'prod_reset_2026_12_07_v1';
+
     const STORAGE_KEYS = {
       profile: 'req_mat_user_profile_v1',
       myOrders: 'req_mat_my_orders_v1',
       allOrdersLocal: 'req_mat_all_orders_local_v1',
       settings: 'req_mat_settings_v1',
       warehouseSession: 'req_mat_warehouse_unlocked_v1',
-      notifiedSeparated: 'req_mat_notified_separated_v1'
+      notifiedSeparated: 'req_mat_notified_separated_v1',
+      prodEpoch: 'req_mat_prod_epoch_v1'
     };
+
+    function ensureProductionCleanReset() {
+      try {
+        if (localStorage.getItem(STORAGE_KEYS.prodEpoch) !== PRODUCTION_EPOCH) {
+          localStorage.removeItem(STORAGE_KEYS.profile);
+          localStorage.removeItem(STORAGE_KEYS.myOrders);
+          localStorage.removeItem(STORAGE_KEYS.allOrdersLocal);
+          localStorage.removeItem(STORAGE_KEYS.settings);
+          localStorage.removeItem(STORAGE_KEYS.notifiedSeparated);
+          sessionStorage.removeItem(STORAGE_KEYS.warehouseSession);
+          localStorage.setItem(STORAGE_KEYS.prodEpoch, PRODUCTION_EPOCH);
+        }
+      } catch (e) {
+        console.warn('Falha ao limpar cache de versão:', e);
+      }
+    }
+    ensureProductionCleanReset();
 
     // =========================================================
     // 1. CATÁLOGO OFICIAL DO ALMOXARIFADO MULTIMÍDIA
@@ -966,6 +1059,7 @@
     let currentTab = 'operator';
     let currentStatusFilter = 'ALL';
     let selectedOrderForModal = null;
+    let pendingWarningBypass = false;
     let knownOrderIds = new Set(allOrders.map(o => o.id));
     let initialSnapshotDone = false;
 
@@ -1055,12 +1149,59 @@
       return {
         clientId: 'usr_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
         name: '',
-        sector: ''
+        sector: 'Operação de Áudio'
       };
     }
 
+    function normalizeName(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function isOrderOut(status) {
+      return status === 'Entregue' || status === 'Entregue / Em Uso' || status === 'Separado / Entregue';
+    }
+
+    function isOrderPartialPending(order) {
+      if (!order) return false;
+      if (order.status === 'Devolução Parcial / Pendente') return true;
+      return getOrderPendingItems(order).length > 0;
+    }
+
+    function getOrderPendingItems(order) {
+      const pending = [];
+      (order?.items || []).forEach(g => {
+        (g.items || []).forEach(it => {
+          const sentQty = Number(it.qty || 0);
+          let pendQty = 0;
+          let retQty = typeof it.returnedQty === 'number' ? it.returnedQty : sentQty;
+          if (typeof it.pendingQty === 'number') {
+            pendQty = Math.max(0, it.pendingQty);
+            retQty = typeof it.returnedQty === 'number' ? it.returnedQty : Math.max(0, sentQty - pendQty);
+          } else if (order.status === 'Devolução Parcial / Pendente') {
+            retQty = typeof it.returnedQty === 'number' ? it.returnedQty : 0;
+            pendQty = Math.max(0, sentQty - retQty);
+          }
+          if (pendQty > 0) {
+            pending.push({
+              category: g.category,
+              name: it.name,
+              sentQty,
+              returnedQty: retQty,
+              pendingQty: pendQty
+            });
+          }
+        });
+      });
+      return pending;
+    }
+
     // =========================================================
-    // 3. PERFIL / LOGIN DO SOLICITANTE
+    // 3. PERFIL / LOGIN DO SOLICITANTE E GESTOR
     // =========================================================
     function applyUserProfileToUI() {
       const nameInput = document.getElementById('inp-solicitante');
@@ -1068,20 +1209,37 @@
       const avatar = document.getElementById('user-avatar-initial');
 
       if (userProfile.name) {
-        if (!nameInput.value.trim()) {
-          nameInput.value = userProfile.name;
-        }
+        nameInput.value = userProfile.name;
         pillName.textContent = userProfile.name;
         avatar.textContent = userProfile.name.trim().charAt(0).toUpperCase();
       } else {
-        pillName.textContent = 'Identificar-se';
+        pillName.textContent = 'Entrar';
         avatar.textContent = '?';
       }
     }
 
+    window.onLoginSectorChange = function () {
+      const sector = document.getElementById('profile-sector-input').value;
+      const hint = document.getElementById('profile-pin-hint');
+      const pinInput = document.getElementById('profile-pin-input');
+      if (!hint || !pinInput) return;
+      if (sector === 'Almoxarifado') {
+        hint.innerHTML = 'Área de gestão: informe o <strong class="text-amber-300">PIN do Almoxarifado</strong> para liberar a Central de Pedidos.';
+        pinInput.placeholder = 'PIN do gestor';
+      } else {
+        hint.innerHTML = 'Operadores utilizam o PIN padrão <strong class="text-sky-400">123</strong>.';
+        pinInput.placeholder = 'PIN de acesso (123)';
+      }
+    };
+
     window.openProfileModal = function (allowClose = true) {
       document.getElementById('profile-name-input').value = userProfile.name || '';
-      document.getElementById('profile-sector-input').value = userProfile.sector || '';
+      const sectorSelect = document.getElementById('profile-sector-input');
+      const savedSector = userProfile.sector || 'Operação de Áudio';
+      const hasOption = Array.from(sectorSelect.options).some(opt => opt.value === savedSector);
+      sectorSelect.value = hasOption ? savedSector : 'Operação de Áudio';
+      document.getElementById('profile-pin-input').value = '';
+      onLoginSectorChange();
       document.getElementById('btn-close-profile-modal').classList.toggle('hidden', !allowClose);
       document.getElementById('login-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('profile-name-input').focus(), 50);
@@ -1092,12 +1250,36 @@
     };
 
     window.saveUserProfile = function () {
-      const name = document.getElementById('profile-name-input').value.trim();
-      const sector = document.getElementById('profile-sector-input').value.trim();
-      if (!name) {
-        showToast('Digite seu nome completo para continuar.', 'error');
+      const name = document.getElementById('profile-name-input').value.trim().replace(/\s+/g, ' ');
+      const sector = document.getElementById('profile-sector-input').value;
+      const pin = document.getElementById('profile-pin-input').value.trim();
+
+      const words = name.split(' ').filter(Boolean);
+      if (words.length < 2) {
+        showToast('Informe pelo menos o Primeiro e o Segundo nome (ex: João Carlos).', 'error');
         return;
       }
+      if (!sector) {
+        showToast('Selecione seu Setor / Equipe.', 'error');
+        return;
+      }
+
+      const isAlmoxSector = sector === 'Almoxarifado';
+      const expectedWarehousePin = String(appSettings.warehousePin || DEFAULT_APP_CONFIG.warehousePin);
+      const expectedOperatorPin = String(DEFAULT_APP_CONFIG.operatorPin || '123');
+
+      if (isAlmoxSector) {
+        if (pin !== expectedWarehousePin) {
+          showToast('PIN do Almoxarifado incorreto para liberar a Central de Pedidos.', 'error');
+          return;
+        }
+      } else {
+        if (pin !== expectedOperatorPin) {
+          showToast('PIN incorreto. Para operadores, utilize o PIN padrão 123.', 'error');
+          return;
+        }
+      }
+
       userProfile.name = name;
       userProfile.sector = sector;
       if (!userProfile.clientId) {
@@ -1107,8 +1289,24 @@
       document.getElementById('inp-solicitante').value = name;
       applyUserProfileToUI();
       closeProfileModal();
+
+      if (isAlmoxSector) {
+        isWarehouseUnlocked = true;
+        sessionStorage.setItem(STORAGE_KEYS.warehouseSession, 'true');
+        updateWarehouseNavVisibility();
+        switchTab('warehouse');
+        showToast(`Bem-vindo, Gestor ${name}! Central de Pedidos liberada.`, 'success');
+      } else {
+        isWarehouseUnlocked = false;
+        sessionStorage.removeItem(STORAGE_KEYS.warehouseSession);
+        updateWarehouseNavVisibility();
+        switchTab('operator');
+        showToast(`Bem-vindo(a), ${name} (${sector})!`, 'success');
+      }
+
+      syncMyLocalOrdersWithCloud(allOrders);
       renderMyOrders();
-      showToast(`Bem-vindo(a), ${name}!`, 'success');
+      renderOperatorPendingBanner();
     };
 
     // =========================================================
@@ -1148,6 +1346,7 @@
       sessionStorage.removeItem(STORAGE_KEYS.warehouseSession);
       updateWarehouseNavVisibility();
       switchTab('operator');
+      renderOperatorPendingBanner();
       showToast('Você saiu do Painel do Almoxarifado.', 'info');
     };
 
@@ -1312,14 +1511,27 @@
     let notifiedSeparatedIds = new Set(loadJsonStorage(STORAGE_KEYS.notifiedSeparated, []));
 
     function syncMyLocalOrdersWithCloud(cloudList) {
-      if (!cloudList || cloudList.length === 0) return;
-      const map = new Map(myLocalOrders.map(o => [o.id, o]));
+      if (!cloudList) cloudList = [];
+      const myNormName = normalizeName(userProfile.name);
+      const map = new Map();
+
+      // Mantém apenas pedidos locais que ainda não estejam na nuvem e pertençam ao operador atual
+      myLocalOrders.forEach(o => {
+        const isLocalOnly = String(o.id || '').startsWith('local_');
+        if (!isLocalOnly) return;
+        const sameName = myNormName && normalizeName(o.solicitante) === myNormName;
+        const sameClientNoName = !myNormName && o.clientId && userProfile.clientId && o.clientId === userProfile.clientId;
+        if (sameName || sameClientNoName) {
+          map.set(o.id, o);
+        }
+      });
+
       const newlySeparated = [];
 
       cloudList.forEach(order => {
-        const sameClient = order.clientId && userProfile.clientId && order.clientId === userProfile.clientId;
-        const sameName = userProfile.name && order.solicitante && order.solicitante.trim().toLowerCase() === userProfile.name.trim().toLowerCase();
-        if (sameClient || sameName) {
+        const sameName = myNormName && normalizeName(order.solicitante) === myNormName;
+        const sameClientFallback = !myNormName && order.clientId && userProfile.clientId && order.clientId === userProfile.clientId;
+        if (sameName || sameClientFallback) {
           map.set(order.id, order);
 
           const isCentralEntry = new URLSearchParams(window.location.search).get('central') === '1';
@@ -1337,6 +1549,8 @@
         saveJsonStorage(STORAGE_KEYS.notifiedSeparated, Array.from(notifiedSeparatedIds));
         triggerOperatorSeparatedAlert(newlySeparated[0]);
       }
+
+      renderOperatorPendingBanner();
     }
 
     function triggerOperatorSeparatedAlert(order) {
@@ -1563,6 +1777,11 @@
     };
 
     window.openSettingsModal = function () {
+      const wipeBtn = document.getElementById('btn-wipe-all-records');
+      if (wipeBtn) {
+        wipeBtn.dataset.confirming = 'false';
+        wipeBtn.textContent = 'Zerar Todos os Registros e Histórico';
+      }
       document.getElementById('cfg-ntfy-topic').value = appSettings.ntfyTopic || '';
       document.getElementById('cfg-ntfy-server').value = appSettings.ntfyServer || 'https://ntfy.sh';
       document.getElementById('cfg-webhook-url').value = appSettings.webhookUrl || '';
@@ -1624,6 +1843,64 @@
         showToast('Link configurado copiado! Envie aos operadores (o PIN não vai no link).', 'success');
       } catch {
         prompt('Copie o link abaixo para enviar aos operadores:', fullUrl);
+      }
+    };
+
+    window.clearAllCloudAndLocalOrders = async function () {
+      const btn = document.getElementById('btn-wipe-all-records');
+      if (btn && btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        btn.textContent = 'Clique novamente para CONFIRMAR limpeza total!';
+        setTimeout(() => {
+          if (btn && btn.dataset.confirming === 'true') {
+            btn.dataset.confirming = 'false';
+            btn.textContent = 'Zerar Todos os Registros e Histórico';
+          }
+        }, 4000);
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Zerando registros...';
+      }
+
+      try {
+        if (db && currentUser) {
+          const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado');
+          const snap = await getDocs(ordersCol);
+          const deletions = [];
+          snap.forEach((docSnap) => {
+            deletions.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', docSnap.id)));
+          });
+          await Promise.all(deletions);
+        }
+
+        allOrders = [];
+        myLocalOrders = [];
+        knownOrderIds = new Set();
+        notifiedSeparatedIds = new Set();
+        localStorage.removeItem(STORAGE_KEYS.allOrdersLocal);
+        localStorage.removeItem(STORAGE_KEYS.myOrders);
+        localStorage.removeItem(STORAGE_KEYS.notifiedSeparated);
+
+        updatePendingBadge();
+        renderOrdersList();
+        renderMyOrders();
+        renderOperatorPendingBanner();
+        if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
+
+        closeSettingsModal();
+        showToast('Todos os registros e históricos foram zerados!', 'success');
+      } catch (err) {
+        console.error('Erro ao zerar registros:', err);
+        showToast('Erro ao zerar registros na nuvem.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.dataset.confirming = 'false';
+          btn.textContent = 'Zerar Todos os Registros e Histórico';
+        }
       }
     };
 
@@ -1936,8 +2213,16 @@
         return;
       }
 
+      // Alerta caso o operador possua devolução parcial pendente
+      const pendingOrders = getOperatorPendingOrders();
+      if (pendingOrders.length > 0 && !pendingWarningBypass && !isWarehouseUnlocked) {
+        openPendingWarningModal(pendingOrders);
+        return;
+      }
+      pendingWarningBypass = false;
+
       // Atualiza o nome no perfil caso o operador tenha editado no campo
-      if (solicitante !== userProfile.name) {
+      if (normalizeName(solicitante) !== normalizeName(userProfile.name)) {
         userProfile.name = solicitante;
         saveJsonStorage(STORAGE_KEYS.profile, userProfile);
         applyUserProfileToUI();
@@ -2064,22 +2349,94 @@
     }
 
     // =========================================================
-    // 10. HISTÓRICO PESSOAL DO OPERADOR ("MEUS PEDIDOS")
+    // 10. HISTÓRICO PESSOAL DO OPERADOR ("MEUS PEDIDOS") E ALERTA DE PENDÊNCIA
     // =========================================================
     function getMyOrdersFiltered() {
-      const myName = (userProfile.name || '').trim().toLowerCase();
-      return myLocalOrders.filter(o => {
+      const myName = normalizeName(userProfile.name);
+      const mergedMap = new Map();
+      (myLocalOrders || []).forEach(o => mergedMap.set(o.id, o));
+      (allOrders || []).forEach(o => mergedMap.set(o.id, o));
+      const source = Array.from(mergedMap.values());
+      return source.filter(o => {
+        if (myName) {
+          return normalizeName(o.solicitante) === myName;
+        }
         if (o.clientId && userProfile.clientId && o.clientId === userProfile.clientId) return true;
-        if (myName && (o.solicitante || '').trim().toLowerCase() === myName) return true;
-        return !userProfile.name;
-      });
+        return false;
+      }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
     }
+
+    function getOperatorPendingOrders() {
+      return getMyOrdersFiltered().filter(o => isOrderPartialPending(o));
+    }
+
+    function renderOperatorPendingBanner() {
+      const banner = document.getElementById('operator-pending-banner');
+      const titleEl = document.getElementById('operator-pending-title');
+      const detailsEl = document.getElementById('operator-pending-details');
+      if (!banner || !titleEl || !detailsEl) return;
+
+      const pendingOrders = getOperatorPendingOrders();
+      if (pendingOrders.length === 0 || currentTab === 'warehouse' || !userProfile.name) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      let totalUnitsMissing = 0;
+      const lines = [];
+      pendingOrders.forEach(o => {
+        const osLabel = o.osNumber ? `O.S. #${escapeHtml(o.osNumber)}` : 'Sem O.S.';
+        const items = getOrderPendingItems(o);
+        const orderUnits = items.reduce((s, it) => s + it.pendingQty, 0);
+        totalUnitsMissing += (orderUnits > 0 ? orderUnits : Number(o.totalPendingUnits || 1));
+        const itemSummary = items.length > 0
+          ? items.map(it => `${it.pendingQty}x ${escapeHtml(it.name)}`).join(', ')
+          : 'Conferir itens pendentes';
+        lines.push(`<div>• <strong>${osLabel} (${escapeHtml(o.evento)}):</strong> ${itemSummary}</div>`);
+      });
+
+      const firstOrder = pendingOrders[0];
+      const firstOsLabel = firstOrder.osNumber ? `O.S. #${firstOrder.osNumber}` : firstOrder.evento;
+      titleEl.textContent = `Atenção: Você possui ${totalUnitsMissing} ${totalUnitsMissing === 1 ? 'item pendente' : 'itens pendentes'} de devolução (${firstOsLabel})`;
+      detailsEl.innerHTML = lines.join('');
+      banner.classList.remove('hidden');
+    }
+
+    function openPendingWarningModal(pendingOrders) {
+      const listEl = document.getElementById('pending-warning-list');
+      if (listEl) {
+        listEl.innerHTML = pendingOrders.map(o => {
+          const osLabel = o.osNumber ? `O.S. #${escapeHtml(o.osNumber)}` : 'Sem O.S.';
+          const items = getOrderPendingItems(o);
+          return `
+            <div class="border-b border-rose-500/20 last:border-b-0 pb-2 last:pb-0">
+              <div class="font-bold text-rose-200">${osLabel} — ${escapeHtml(o.evento)}</div>
+              ${items.map(it => `<div class="text-rose-100 mt-0.5">• Faltam <strong>${it.pendingQty}x</strong> ${escapeHtml(it.name)} (Enviado: ${it.sentQty} | Devolvido: ${it.returnedQty})</div>`).join('')}
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('pending-warning-modal').classList.remove('hidden');
+    }
+
+    window.closePendingWarningModal = function (goToHistory = false) {
+      document.getElementById('pending-warning-modal').classList.add('hidden');
+      if (goToHistory) switchTab('history');
+    };
+
+    window.confirmSubmitWithPending = function () {
+      document.getElementById('pending-warning-modal').classList.add('hidden');
+      pendingWarningBypass = true;
+      submitOrder();
+    };
 
     function renderMyOrders() {
       const list = getMyOrdersFiltered();
       const badge = document.getElementById('my-orders-badge');
       badge.textContent = list.length;
       badge.classList.toggle('hidden', list.length === 0);
+
+      renderOperatorPendingBanner();
 
       const container = document.getElementById('my-orders-container');
       if (!container) return;
@@ -2088,7 +2445,7 @@
         container.innerHTML = `
           <div class="bg-[#111827]/90 border border-slate-800 rounded-3xl p-10 text-center space-y-2">
             <p class="text-base font-bold text-slate-300">Você ainda não enviou nenhum pedido</p>
-            <p class="text-xs text-slate-500">Seus pedidos ficarão salvos aqui no seu aparelho para consulta rápida.</p>
+            <p class="text-xs text-slate-500">Os pedidos vinculados ao nome <strong>${escapeHtml(userProfile.name || 'Operador')}</strong> aparecerão aqui.</p>
           </div>
         `;
         return;
@@ -2097,38 +2454,53 @@
       container.innerHTML = list.map(order => {
         const osLabel = order.osNumber ? `O.S. #${escapeHtml(order.osNumber)}` : 'Sem O.S.';
         const badgeStyle = getStatusStyle(order.status);
+        const pendingItems = getOrderPendingItems(order);
+        const hasPending = isOrderPartialPending(order);
+        const cardBorder = hasPending ? 'border-2 border-rose-500/70 bg-rose-950/20' : 'border border-slate-800 hover:border-slate-700 bg-[#111827]/90 hover:bg-[#111827]';
+
         return `
-          <div class="bg-[#111827]/90 hover:bg-[#111827] border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openHistoryDetail('${order.id}')">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">${osLabel}</span>
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
-                <span class="text-[11px] text-slate-500">${escapeHtml(order.createdAtFormatted || '')}</span>
+          <div class="${cardBorder} rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openHistoryDetail('${order.id}')">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">${osLabel}</span>
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(order.createdAtFormatted || '')}</span>
+                </div>
+                <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                  <span>📍 ${escapeHtml(order.local)}</span>
+                  <span>📅 Evento: ${formatDateBR(order.dataEvento)}</span>
+                  ${order.dataDevolucao ? `<span>↩️ Devolução: <strong class="text-amber-300">${formatDateBR(order.dataDevolucao)}</strong></span>` : ''}
+                  <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+                </div>
               </div>
-              <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                <span>📍 ${escapeHtml(order.local)}</span>
-                <span>📅 Evento: ${formatDateBR(order.dataEvento)}</span>
-                ${order.dataDevolucao ? `<span>↩️ Devolução: <strong class="text-amber-300">${formatDateBR(order.dataDevolucao)}</strong></span>` : ''}
-                <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+
+              <div class="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+                <button onclick="openHistoryDetail('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                  Detalhes
+                </button>
+                <button onclick="repeatOrder('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-bold transition">
+                  Repetir
+                </button>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
-              <button onclick="openHistoryDetail('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-                Detalhes
-              </button>
-              <button onclick="repeatOrder('${order.id}')" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-bold transition">
-                Repetir
-              </button>
-            </div>
+            ${hasPending ? `
+              <div class="bg-rose-950/70 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200 space-y-1">
+                <div class="font-extrabold text-rose-300">⚠️ Pendência de Devolução — Falta entregar ao Almoxarifado:</div>
+                ${pendingItems.length > 0 ? pendingItems.map(it => `
+                  <div>• <strong>${it.pendingQty}x ${escapeHtml(it.name)}</strong> (Enviado: ${it.sentQty} | Devolvido: ${it.returnedQty})</div>
+                `).join('') : '<div>Verifique os detalhes da devolução parcial.</div>'}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
     }
 
     window.openHistoryDetail = function (orderId) {
-      const order = myLocalOrders.find(o => o.id === orderId);
+      const order = getMyOrdersFiltered().find(o => o.id === orderId) || myLocalOrders.find(o => o.id === orderId);
       if (!order) return;
 
       document.getElementById('hist-os-tag').textContent = order.osNumber ? `O.S. #${order.osNumber}` : 'Sem O.S.';
@@ -2152,7 +2524,7 @@
     };
 
     window.repeatOrder = function (orderId) {
-      const order = myLocalOrders.find(o => o.id === orderId);
+      const order = getMyOrdersFiltered().find(o => o.id === orderId) || myLocalOrders.find(o => o.id === orderId);
       if (!order) return;
 
       quantities = {};
@@ -2218,6 +2590,7 @@
 
       if (tab === 'history') renderMyOrders();
       if (tab === 'warehouse') renderOrdersList();
+      renderOperatorPendingBanner();
     };
 
     window.setStatusFilter = function (status) {
@@ -2245,14 +2618,16 @@
       const total = allOrders.length;
       const pendentes = allOrders.filter(o => o.status === 'Pendente').length;
       const separados = allOrders.filter(o => o.status === 'Separado').length;
-      const entregues = allOrders.filter(o => o.status === 'Entregue' || o.status === 'Separado / Entregue').length;
+      const entregues = allOrders.filter(o => isOrderOut(o.status)).length;
+      const devolucaoParcial = allOrders.filter(o => isOrderPartialPending(o)).length;
       const baixados = allOrders.filter(o => o.status === 'Baixado (Devolvido)' || o.status === 'Arquivado no Sysman').length;
 
       const cards = [
         { label: 'Total Histórico', count: total, filter: 'ALL', cls: 'border-slate-700 text-white' },
         { label: 'Pendentes', count: pendentes, filter: 'Pendente', cls: 'border-indigo-500/40 text-indigo-300' },
         { label: 'Separados', count: separados, filter: 'Separado', cls: 'border-amber-500/40 text-amber-300' },
-        { label: 'Entregues', count: entregues, filter: 'Entregue', cls: 'border-sky-500/40 text-sky-300' },
+        { label: 'Em Uso', count: entregues, filter: 'Entregue / Em Uso', cls: 'border-sky-500/40 text-sky-300' },
+        { label: 'Devol. Parcial', count: devolucaoParcial, filter: 'Devolução Parcial / Pendente', cls: devolucaoParcial > 0 ? 'border-rose-500/70 bg-rose-950/30 text-rose-300' : 'border-rose-500/30 text-rose-300' },
         { label: 'Baixados/Sysman', count: baixados, filter: 'Baixado (Devolvido)', cls: 'border-emerald-500/40 text-emerald-300' }
       ];
 
@@ -2273,7 +2648,8 @@
       const filtered = allOrders.filter(order => {
         const matchStatus = currentStatusFilter === 'ALL'
           || order.status === currentStatusFilter
-          || (currentStatusFilter === 'Entregue' && order.status === 'Separado / Entregue');
+          || (currentStatusFilter === 'Entregue / Em Uso' && isOrderOut(order.status))
+          || (currentStatusFilter === 'Entregue' && isOrderOut(order.status));
         if (!matchStatus) return false;
         if (!search) return true;
         return (
@@ -2300,48 +2676,70 @@
           ? `<span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-extrabold">O.S. #${escapeHtml(order.osNumber)}</span>`
           : `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">Sem O.S.</span>`;
 
+        const pendingItems = getOrderPendingItems(order);
+        const hasPending = isOrderPartialPending(order);
+        const cardBorder = hasPending
+          ? 'border-2 border-rose-500/70 bg-rose-950/15 hover:bg-rose-950/25'
+          : 'border border-slate-800 hover:border-slate-700 bg-[#111827]/90 hover:bg-[#111827]';
+
         let nextActionBtn = '';
         if (order.status === 'Pendente') {
           nextActionBtn = `<button onclick="quickUpdateOrderStatus('${order.id}', 'Separado')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition">Separar</button>`;
         } else if (order.status === 'Separado') {
-          nextActionBtn = `<button onclick="quickUpdateOrderStatus('${order.id}', 'Entregue')" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition">Entregar</button>`;
-        } else if (order.status === 'Entregue' || order.status === 'Separado / Entregue') {
-          nextActionBtn = `<button onclick="quickUpdateOrderStatus('${order.id}', 'Baixado (Devolvido)')" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">Dar Baixa</button>`;
+          nextActionBtn = `<button onclick="quickUpdateOrderStatus('${order.id}', 'Entregue / Em Uso')" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition">Entregar / Em Uso</button>`;
+        } else if (isOrderOut(order.status) || hasPending) {
+          nextActionBtn = `<button onclick="openOrderDetail('${order.id}', true)" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">Conferir Retorno</button>`;
         }
 
         return `
-          <div class="bg-[#111827]/90 hover:bg-[#111827] border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openOrderDetail('${order.id}')">
-              <div class="flex flex-wrap items-center gap-2">
-                ${osBadge}
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
-                <span class="text-[11px] text-slate-500">Enviado em ${escapeHtml(order.createdAtFormatted || '')}</span>
+          <div class="${cardBorder} rounded-2xl p-4 sm:p-5 shadow-lg transition flex flex-col gap-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer" onclick="openOrderDetail('${order.id}')">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${osBadge}
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${escapeHtml(order.status)}</span>
+                  <span class="text-[11px] text-slate-500">Enviado em ${escapeHtml(order.createdAtFormatted || '')}</span>
+                </div>
+                <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                  <span>👤 <strong class="text-slate-300">${escapeHtml(order.solicitante)}</strong>${order.sector ? ` <span class="text-slate-500">(${escapeHtml(order.sector)})</span>` : ''}</span>
+                  <span>📍 ${escapeHtml(order.local)}</span>
+                  <span>📅 Evento: <strong class="text-slate-300">${formatDateBR(order.dataEvento)}</strong></span>
+                  ${order.dataDevolucao ? `<span>↩️ Devolução: <strong class="text-amber-300">${formatDateBR(order.dataDevolucao)}</strong></span>` : ''}
+                  <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+                </div>
               </div>
-              <h3 class="text-base font-bold text-white truncate">${escapeHtml(order.evento)}</h3>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                <span>👤 <strong class="text-slate-300">${escapeHtml(order.solicitante)}</strong></span>
-                <span>📍 ${escapeHtml(order.local)}</span>
-                <span>📅 Evento: <strong class="text-slate-300">${formatDateBR(order.dataEvento)}</strong></span>
-                ${order.dataDevolucao ? `<span>↩️ Devolução: <strong class="text-amber-300">${formatDateBR(order.dataDevolucao)}</strong></span>` : ''}
-                <span>📦 <strong class="text-emerald-400">${order.totalUnits || 0} itens</strong></span>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-800">
+                ${nextActionBtn}
+                ${hasPending ? `
+                  <button onclick="collectPendingWhatsApp('${order.id}')" title="Cobrar pendência no WhatsApp" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+                    Cobrar Pendência (WhatsApp)
+                  </button>
+                ` : ''}
+                <button onclick="notifyOperatorWhatsApp('${order.id}')" title="Avisar solicitante pelo WhatsApp" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
+                  Avisar
+                </button>
+                <button onclick="openOrderDetail('${order.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                  Ver / Editar
+                </button>
+                <button onclick="quickDownloadPDF('${order.id}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  <span>PDF</span>
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-800">
-              ${nextActionBtn}
-              <button onclick="notifyOperatorWhatsApp('${order.id}')" title="Avisar solicitante pelo WhatsApp" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
-                Avisar
-              </button>
-              <button onclick="openOrderDetail('${order.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-                Ver / Editar
-              </button>
-              <button onclick="quickDownloadPDF('${order.id}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span>PDF</span>
-              </button>
-            </div>
+            ${hasPending ? `
+              <div class="bg-rose-950/70 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200 space-y-1">
+                <div class="font-extrabold text-rose-300">⚠️ Pendência de Devolução:</div>
+                ${pendingItems.length > 0 ? pendingItems.map(it => `
+                  <div>• Faltam <strong>${it.pendingQty}x ${escapeHtml(it.name)}</strong> (Enviado: ${it.sentQty} | Devolvido: ${it.returnedQty})</div>
+                `).join('') : '<div>Verifique a conferência de retorno deste pedido.</div>'}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -2378,7 +2776,10 @@
             <div class="border border-slate-800 rounded-xl overflow-hidden">
               <div class="bg-slate-800/70 px-3.5 py-2 text-xs font-bold text-sky-400">${escapeHtml(group.category)}</div>
               <div class="divide-y divide-slate-800/70 bg-slate-950/60">
-                ${group.items.map(it => `
+                ${group.items.map(it => {
+                  const hasReturnInfo = typeof it.returnedQty === 'number' || typeof it.pendingQty === 'number';
+                  const pend = typeof it.pendingQty === 'number' ? it.pendingQty : 0;
+                  return `
                   <div class="px-3.5 py-2.5 flex items-start justify-between gap-3">
                     <div>
                       <p class="text-sm font-semibold text-white">${escapeHtml(it.name)}</p>
@@ -2387,12 +2788,20 @@
                           ${it.subItems.map(sub => `<li>${escapeHtml(sub)}</li>`).join('')}
                         </ul>
                       ` : ''}
+                      ${hasReturnInfo ? `
+                        <div class="mt-1 flex flex-wrap gap-2 text-[11px]">
+                          <span class="text-slate-400">Enviado: <strong class="text-white">${it.qty}</strong></span>
+                          <span class="text-emerald-400">Devolvido: <strong>${it.returnedQty ?? it.qty}</strong></span>
+                          ${pend > 0 ? `<span class="text-rose-400 font-extrabold">Falta devolver: ${pend}</span>` : ''}
+                        </div>
+                      ` : ''}
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-emerald-400 shrink-0">
+                    <span class="px-2.5 py-1 rounded-lg ${pend > 0 ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300' : 'bg-slate-800 border border-slate-700 text-emerald-400'} text-xs font-extrabold shrink-0">
                       ${it.qty}x
                     </span>
                   </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `).join('')}
@@ -2415,13 +2824,18 @@
       btn.classList.remove('bg-rose-600', 'text-white');
     }
 
-    window.openOrderDetail = function (orderId) {
+    window.openOrderDetail = function (orderId, focusReturn = false) {
       const order = allOrders.find(o => o.id === orderId);
       if (!order) return;
       selectedOrderForModal = order;
       resetDeleteButton();
       renderOrderDetailContent(order);
       document.getElementById('order-detail-modal').classList.remove('hidden');
+      if (focusReturn) {
+        setTimeout(() => {
+          document.getElementById('return-check-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
     };
 
     window.closeOrderDetail = function () {
@@ -2438,12 +2852,83 @@
 
       document.getElementById('detail-evento-title').textContent = order.evento;
       const statusSelect = document.getElementById('detail-status-select');
-      statusSelect.value = order.status === 'Separado / Entregue' ? 'Entregue' : order.status;
+      statusSelect.value = (order.status === 'Separado / Entregue' || order.status === 'Entregue') ? 'Entregue / Em Uso' : order.status;
 
       document.getElementById('btn-detail-pdf').onclick = () => generateOrderPDF(order);
       document.getElementById('btn-detail-print').onclick = () => printOrderSheet(order);
       document.getElementById('btn-detail-delete').onclick = () => deleteOrder(order.id);
       document.getElementById('btn-detail-notify-op').onclick = () => notifyOperatorWhatsApp(order.id);
+
+      const collectBtn = document.getElementById('btn-detail-collect-pending');
+      if (collectBtn) {
+        const showCollect = isOrderPartialPending(order);
+        collectBtn.classList.toggle('hidden', !showCollect);
+        collectBtn.onclick = () => collectPendingWhatsApp(order.id);
+      }
+
+      const showReturnCheck = isOrderOut(order.status)
+        || order.status === 'Devolução Parcial / Pendente'
+        || order.status === 'Baixado (Devolvido)';
+
+      const returnCheckHtml = showReturnCheck ? `
+        <div id="return-check-section" class="bg-slate-950 border-2 border-emerald-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-emerald-300">Conferência de Retorno (Devolução / Baixa)</h4>
+              <p class="text-[11px] text-slate-400">Informe a quantidade que retornou de cada item. Se voltar menos que o enviado, o sistema calcula a pendência automaticamente.</p>
+            </div>
+            <button type="button" onclick="markAllReturned()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 shrink-0 transition">
+              Marcar Tudo Devolvido
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            ${(order.items || []).map((group, gIdx) => `
+              <div class="border border-slate-800 rounded-xl overflow-hidden">
+                <div class="bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-sky-400 uppercase">${escapeHtml(group.category)}</div>
+                <div class="divide-y divide-slate-800/70">
+                  ${(group.items || []).map((it, iIdx) => {
+                    const retVal = typeof it.returnedQty === 'number' ? it.returnedQty : it.qty;
+                    const diff = Math.max(0, it.qty - retVal);
+                    return `
+                      <div class="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(it.name)}</div>
+                          <div class="text-[11px] text-slate-400">Enviado: <strong class="text-white">${it.qty}x</strong></div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <label for="ret-qty-${gIdx}-${iIdx}" class="text-[11px] text-slate-400 font-semibold">Retornou:</label>
+                          <input
+                            type="number"
+                            id="ret-qty-${gIdx}-${iIdx}"
+                            data-return-item="${gIdx}:${iIdx}"
+                            data-sent-qty="${it.qty}"
+                            min="0"
+                            max="${it.qty}"
+                            value="${retVal}"
+                            oninput="updateReturnPreview()"
+                            class="w-16 bg-slate-900 border ${diff > 0 ? 'border-rose-500 text-rose-300' : 'border-emerald-500/60 text-emerald-300'} rounded-xl px-2 py-1.5 text-center text-sm font-extrabold outline-none"
+                          />
+                          <span id="ret-badge-${gIdx}-${iIdx}" class="min-w-[84px] text-center px-2 py-1 rounded-lg text-[11px] font-extrabold ${diff > 0 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
+                            ${diff > 0 ? `Falta ${diff}` : 'Completo ✓'}
+                          </span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div id="return-summary-status" class="text-xs font-bold"></div>
+            <button type="button" onclick="saveReturnCheck()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-400 hover:to-sky-400 text-slate-950 text-xs font-extrabold transition shadow">
+              Salvar Conferência de Retorno
+            </button>
+          </div>
+        </div>
+      ` : '';
 
       const body = document.getElementById('order-detail-body');
       body.innerHTML = `
@@ -2458,9 +2943,131 @@
             <button type="button" onclick="saveOrderOsNumber()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">Salvar O.S.</button>
           </div>
         </div>
+        ${returnCheckHtml}
         ${renderOrderItemsMarkup(order)}
       `;
+
+      if (showReturnCheck) {
+        updateReturnPreview();
+      }
     }
+
+    window.updateReturnPreview = function () {
+      const inputs = document.querySelectorAll('[data-return-item]');
+      let totalMissing = 0;
+      inputs.forEach(inp => {
+        const [gIdx, iIdx] = inp.dataset.returnItem.split(':');
+        const sent = parseInt(inp.dataset.sentQty, 10) || 0;
+        let ret = parseInt(inp.value, 10);
+        if (isNaN(ret) || ret < 0) ret = 0;
+        if (ret > sent) ret = sent;
+        const diff = sent - ret;
+        totalMissing += diff;
+
+        const badge = document.getElementById(`ret-badge-${gIdx}-${iIdx}`);
+        if (badge) {
+          if (diff > 0) {
+            badge.textContent = `Falta ${diff}`;
+            badge.className = 'min-w-[84px] text-center px-2 py-1 rounded-lg text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            inp.className = 'w-16 bg-slate-900 border border-rose-500 text-rose-300 rounded-xl px-2 py-1.5 text-center text-sm font-extrabold outline-none';
+          } else {
+            badge.textContent = 'Completo ✓';
+            badge.className = 'min-w-[84px] text-center px-2 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            inp.className = 'w-16 bg-slate-900 border border-emerald-500/60 text-emerald-300 rounded-xl px-2 py-1.5 text-center text-sm font-extrabold outline-none';
+          }
+        }
+      });
+
+      const summaryEl = document.getElementById('return-summary-status');
+      if (summaryEl) {
+        if (totalMissing > 0) {
+          summaryEl.innerHTML = `<span class="text-rose-300">⚠️ Total pendente: <strong>${totalMissing}</strong> ${totalMissing === 1 ? 'unidade' : 'unidades'} &rarr; Status mudará para <strong>Devolução Parcial / Pendente</strong></span>`;
+        } else {
+          summaryEl.innerHTML = `<span class="text-emerald-300">✓ Tudo devolvido &rarr; Status mudará para <strong>Baixado (Devolvido)</strong></span>`;
+        }
+      }
+    };
+
+    window.markAllReturned = function () {
+      document.querySelectorAll('[data-return-item]').forEach(inp => {
+        inp.value = inp.dataset.sentQty;
+      });
+      updateReturnPreview();
+    };
+
+    window.saveReturnCheck = async function () {
+      if (!selectedOrderForModal) return;
+      const order = selectedOrderForModal;
+      const updatedItems = (order.items || []).map((g, gIdx) => ({
+        ...g,
+        items: (g.items || []).map((it, iIdx) => {
+          const inp = document.getElementById(`ret-qty-${gIdx}-${iIdx}`);
+          const sentQty = Number(it.qty || 0);
+          let returnedQty = inp ? parseInt(inp.value, 10) : sentQty;
+          if (isNaN(returnedQty) || returnedQty < 0) returnedQty = 0;
+          if (returnedQty > sentQty) returnedQty = sentQty;
+          const pendingQty = Math.max(0, sentQty - returnedQty);
+          return { ...it, returnedQty, pendingQty };
+        })
+      }));
+
+      let totalReturnedUnits = 0;
+      let totalPendingUnits = 0;
+      updatedItems.forEach(g => {
+        g.items.forEach(it => {
+          totalReturnedUnits += it.returnedQty;
+          totalPendingUnits += it.pendingQty;
+        });
+      });
+
+      const newStatus = totalPendingUnits > 0 ? 'Devolução Parcial / Pendente' : 'Baixado (Devolvido)';
+      const managerName = (isWarehouseUnlocked && userProfile.name)
+        ? userProfile.name
+        : (order.warehouseManager || appSettings.warehouseManagerName || DEFAULT_APP_CONFIG.warehouseManagerName);
+      const now = new Date();
+      const patch = {
+        items: updatedItems,
+        status: newStatus,
+        totalReturnedUnits,
+        totalPendingUnits,
+        warehouseManager: managerName,
+        returnCheckedAtMs: now.getTime(),
+        returnCheckedAtFormatted: now.toLocaleString('pt-BR', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }),
+        updatedAtMs: now.getTime()
+      };
+
+      try {
+        if (db && currentUser && !order.id.startsWith('local_')) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', order.id);
+          await updateDoc(docRef, patch);
+        } else {
+          Object.assign(order, patch);
+          const idx = allOrders.findIndex(o => o.id === order.id);
+          if (idx !== -1) allOrders[idx] = order;
+          saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
+          updateLocalHistoryOrder(order.id, patch);
+          updatePendingBadge();
+          renderOrdersList();
+          if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
+        }
+
+        Object.assign(selectedOrderForModal, patch);
+        renderOrderDetailContent(selectedOrderForModal);
+        renderOperatorPendingBanner();
+
+        if (totalPendingUnits > 0) {
+          showToast(`Conferência salva: ${totalPendingUnits} item(ns) pendente(s) de devolução.`, 'warning');
+        } else {
+          showToast('Devolução 100% conferida! Pedido baixado.', 'success');
+        }
+      } catch (err) {
+        console.error('Erro ao salvar conferência:', err);
+        showToast('Erro ao salvar conferência de retorno.', 'error');
+      }
+    };
 
     window.saveOrderOsNumber = async function () {
       if (!selectedOrderForModal) return;
@@ -2489,14 +3096,22 @@
     window.quickUpdateOrderStatus = async function (orderId, newStatus) {
       const targetOrder = allOrders.find(o => o.id === orderId);
       if (!targetOrder) return;
+      const managerName = (isWarehouseUnlocked && userProfile.name)
+        ? userProfile.name
+        : (targetOrder.warehouseManager || appSettings.warehouseManagerName || DEFAULT_APP_CONFIG.warehouseManagerName);
+      const patch = {
+        status: newStatus,
+        warehouseManager: managerName,
+        updatedAtMs: Date.now()
+      };
       try {
         if (db && currentUser && !orderId.startsWith('local_')) {
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'requisicoes_almoxarifado', orderId);
-          await updateDoc(docRef, { status: newStatus, updatedAtMs: Date.now() });
+          await updateDoc(docRef, patch);
         } else {
-          targetOrder.status = newStatus;
+          Object.assign(targetOrder, patch);
           saveJsonStorage(STORAGE_KEYS.allOrdersLocal, allOrders);
-          updateLocalHistoryOrder(orderId, { status: newStatus });
+          updateLocalHistoryOrder(orderId, patch);
           updatePendingBadge();
           renderOrdersList();
           if (syncChannel) syncChannel.postMessage({ type: 'ORDERS_UPDATED_LOCAL' });
@@ -2513,11 +3128,13 @@
       if (!order) return;
       const statusMsg = order.status === 'Separado'
         ? 'está *SEPARADO e pronto para retirada*'
-        : order.status === 'Entregue'
-          ? 'foi *ENTREGUE / ENVIADO*'
-          : order.status === 'Baixado (Devolvido)'
-            ? 'teve a *BAIXA DE DEVOLUÇÃO concluída*'
-            : `está com status: *${order.status}*`;
+        : isOrderOut(order.status)
+          ? 'foi *ENTREGUE / EM USO*'
+          : order.status === 'Devolução Parcial / Pendente'
+            ? 'está com *DEVOLUÇÃO PARCIAL / PENDENTE*'
+            : order.status === 'Baixado (Devolvido)'
+              ? 'teve a *BAIXA DE DEVOLUÇÃO concluída*'
+              : `está com status: *${order.status}*`;
 
       let text = `Olá *${order.solicitante}*! Sua requisição do Almoxarifado Multimídia ${statusMsg}.\n\n`;
       text += `*Evento:* ${order.evento}\n`;
@@ -2528,6 +3145,33 @@
         text += `*Previsão de Devolução:* ${formatDateBR(order.dataDevolucao)}\n`;
       }
       text += `*Total:* ${order.totalUnits} itens\n`;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    };
+
+    window.collectPendingWhatsApp = function (orderId) {
+      const order = allOrders.find(o => o.id === orderId) || myLocalOrders.find(o => o.id === orderId);
+      if (!order) return;
+      const pendingItems = getOrderPendingItems(order);
+
+      let text = `⚠️ *COBRANÇA DE DEVOLUÇÃO — ALMOXARIFADO MULTIMÍDIA*\n\n`;
+      text += `Olá *${order.solicitante}*! Consta pendência de devolução de equipamento referente à requisição abaixo:\n\n`;
+      text += `*O.S. Sysman:* ${order.osNumber ? '#' + order.osNumber : 'Sem O.S.'}\n`;
+      text += `*Evento:* ${order.evento}\n`;
+      text += `*Local:* ${order.local}\n`;
+      if (order.dataDevolucao) {
+        text += `*Previsão de Devolução:* ${formatDateBR(order.dataDevolucao)}\n`;
+      }
+      text += `\n*ITENS PENDENTES DE RETORNO:*\n`;
+      if (pendingItems.length > 0) {
+        pendingItems.forEach(it => {
+          text += `• *Faltam ${it.pendingQty}x ${it.name}* (Enviado: ${it.sentQty} | Devolvido: ${it.returnedQty})\n`;
+        });
+      } else {
+        text += `• Verificar itens pendentes com o Almoxarifado.\n`;
+      }
+      text += `\nPor favor, providenciar a devolução ao Almoxarifado Multimídia assim que possível. Obrigado!`;
+
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
     };
@@ -2591,6 +3235,18 @@
     // 12. GERAÇÃO DE PDF OFICIAL A4 / IMPRESSÃO
     // =========================================================
     function buildA4DocumentHTML(order) {
+      const hasLeft = isOrderOut(order.status)
+        || order.status === 'Devolução Parcial / Pendente'
+        || order.status === 'Baixado (Devolvido)'
+        || order.status === 'Arquivado no Sysman';
+      const hasReturnFlow = order.status === 'Devolução Parcial / Pendente'
+        || order.status === 'Baixado (Devolvido)'
+        || order.status === 'Arquivado no Sysman';
+      const almoxSignatureName = order.warehouseManager
+        || ((isWarehouseUnlocked && userProfile.name) ? userProfile.name : '')
+        || appSettings.warehouseManagerName
+        || DEFAULT_APP_CONFIG.warehouseManagerName;
+
       const rowsHtml = (order.items || []).map(group => {
         const categoryHeader = `
           <tr style="background-color: #e2e8f0;">
@@ -2601,11 +3257,33 @@
         `;
 
         const itemRows = group.items.map(it => {
+          const sentQty = Number(it.qty || 0);
+          const hasItemRet = typeof it.returnedQty === 'number';
+          const retQty = hasItemRet ? it.returnedQty : sentQty;
+          const pendQty = typeof it.pendingQty === 'number'
+            ? it.pendingQty
+            : (order.status === 'Devolução Parcial / Pendente' ? Math.max(0, sentQty - (hasItemRet ? it.returnedQty : 0)) : 0);
+
           const subHtml = (it.subItems && it.subItems.length > 0)
             ? `<div style="margin-top: 3px; font-size: 10px; color: #334155; padding-left: 8px; border-left: 2px solid #64748b;">
                 ${it.subItems.map(s => `<div>• ${escapeHtml(s)}</div>`).join('')}
                </div>`
             : '';
+
+          const partialNote = pendQty > 0
+            ? `<div style="margin-top: 3px; font-size: 10px; color: #b91c1c; font-weight: 700;">Devolvido: ${retQty} de ${sentQty} (Falta ${pendQty})</div>`
+            : '';
+
+          const saidaMark = hasLeft
+            ? `<div style="color: #0f172a; font-weight: 700;">[ X ] Saída</div>`
+            : `<div style="color: #475569;">[ &nbsp;&nbsp; ] Saída</div>`;
+
+          let retornoMark = `<div style="color: #475569;">[ &nbsp;&nbsp; ] Retorno</div>`;
+          if (pendQty > 0) {
+            retornoMark = `<div style="color: #b91c1c; font-weight: 800; margin-top: 2px;">Não retornou</div>`;
+          } else if (hasReturnFlow || (hasItemRet && pendQty === 0)) {
+            retornoMark = `<div style="color: #0f172a; font-weight: 700;">[ X ] Retorno</div>`;
+          }
 
           return `
             <tr>
@@ -2615,9 +3293,10 @@
               <td style="padding: 6px 10px; font-size: 11.5px; border: 1px solid #94a3b8; vertical-align: top;">
                 <div style="font-weight: 600; color: #0f172a;">${escapeHtml(it.name)}</div>
                 ${subHtml}
+                ${partialNote}
               </td>
-              <td style="padding: 6px 8px; text-align: center; font-size: 11px; border: 1px solid #94a3b8; width: 95px; vertical-align: middle; color: #475569;">
-                [ &nbsp;&nbsp; ] Saída<br/>[ &nbsp;&nbsp; ] Retorno
+              <td style="padding: 6px 8px; text-align: center; font-size: 10.5px; border: 1px solid #94a3b8; width: 105px; vertical-align: middle; line-height: 1.4;">
+                ${saidaMark}${retornoMark}
               </td>
             </tr>
           `;
@@ -2705,13 +3384,22 @@
             <div style="font-size: 11px; color: #0f172a; white-space: pre-line;">${order.observacoes ? escapeHtml(order.observacoes) : 'Sem observações adicionais.'}</div>
           </div>
 
-          <table style="width: 100%; border-collapse: collapse; margin-top: 28px;">
+          <table style="width: 100%; border-collapse: collapse; margin-top: 24px;">
             <tr>
-              <td style="width: 47%; text-align: center; padding-top: 24px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
+              <td style="width: 47%; text-align: center; padding-bottom: 6px; font-size: 12px; font-weight: 600; color: #0f172a; vertical-align: bottom; height: 28px;">
+                &nbsp;
+              </td>
+              <td style="width: 6%;"></td>
+              <td style="width: 47%; text-align: center; padding-bottom: 4px; font-size: 13px; font-weight: 700; font-style: italic; color: #0f172a; vertical-align: bottom; height: 28px;">
+                ${escapeHtml(almoxSignatureName)}
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 47%; text-align: center; padding-top: 6px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
                 Nome / Assinatura do Responsável (Solicitante)
               </td>
               <td style="width: 6%;"></td>
-              <td style="width: 47%; text-align: center; padding-top: 24px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
+              <td style="width: 47%; text-align: center; padding-top: 6px; border-top: 1px solid #0f172a; font-size: 11px; font-weight: 600;">
                 Assinatura do Almoxarifado
               </td>
             </tr>
@@ -2773,8 +3461,11 @@
       if (status === 'Separado') {
         return 'bg-amber-500/15 border border-amber-500/30 text-amber-300';
       }
-      if (status === 'Entregue' || status === 'Separado / Entregue') {
+      if (isOrderOut(status)) {
         return 'bg-sky-500/15 border border-sky-500/30 text-sky-300';
+      }
+      if (status === 'Devolução Parcial / Pendente') {
+        return 'bg-rose-500/20 border border-rose-500/50 text-rose-300';
       }
       if (status === 'Baixado (Devolvido)' || status === 'Arquivado no Sysman') {
         return 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400';
