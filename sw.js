@@ -1,7 +1,8 @@
-const CACHE_NAME = 'req-material-pwa-v3';
+const CACHE_NAME = 'req-material-pwa-v6';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './central.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
