@@ -204,7 +204,7 @@
 
             <div>
               <label for="inp-solicitante" class="block text-xs font-semibold text-slate-300 mb-1.5">Solicitante *</label>
-              <input type="text" id="inp-solicitante" placeholder="Seu nome completo" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="text" id="inp-solicitante" placeholder="Seu nome completo ou primeiro nome" class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div>
@@ -433,8 +433,8 @@
 
       <div class="space-y-3">
         <div>
-          <label for="profile-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Operador (Primeiro e segundo nome) *</label>
-          <input type="text" id="profile-name-input" placeholder="Ex: João Carlos" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
+          <label for="profile-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome Completo ou Primeiro Nome *</label>
+          <input type="text" id="profile-name-input" placeholder="Ex: Lucas, Maria Silva..." class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
         </div>
         <div>
           <label for="profile-sector-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Setor / Equipe *</label>
@@ -1254,9 +1254,8 @@
       const sector = document.getElementById('profile-sector-input').value;
       const pin = document.getElementById('profile-pin-input').value.trim();
 
-      const words = name.split(' ').filter(Boolean);
-      if (words.length < 2) {
-        showToast('Informe pelo menos o Primeiro e o Segundo nome (ex: João Carlos).', 'error');
+      if (!name) {
+        showToast('Digite seu nome completo ou primeiro nome para continuar.', 'error');
         return;
       }
       if (!sector) {
